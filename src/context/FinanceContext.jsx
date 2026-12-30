@@ -208,7 +208,9 @@ export function FinanceProvider({ children }) {
       ]);
 
       setState((prev) => ({
-        profile: profRes.data || prev.profile || { ...EMPTY_USER_STATE.profile, id: uid },
+        profile: profRes.data
+          ? { ...EMPTY_USER_STATE.profile, ...profRes.data, id: uid }
+          : { ...(prev.profile || EMPTY_USER_STATE.profile), id: uid },
         transactions: Array.isArray(txRes.data) ? txRes.data : prev.transactions,
         budget_categories: Array.isArray(bcRes.data) ? bcRes.data : prev.budget_categories,
         savings_goals: Array.isArray(goalsRes.data) ? goalsRes.data : prev.savings_goals,
@@ -239,7 +241,8 @@ export function FinanceProvider({ children }) {
 
     try {
       await executeSyncItem(item);
-    } catch {
+    } catch (err) {
+      console.error(`Supabase sync failed for ${table} (${action}):`, err);
       setSyncQueue((q) => {
         const next = [...q, item];
         localStorage.setItem(`pennywise_queue_${user.id}`, JSON.stringify(next));
@@ -488,16 +491,19 @@ export function FinanceProvider({ children }) {
 
   // Profile & Onboarding
   async function updateProfile(updates) {
-    const updatedProfile = { ...state.profile, ...updates };
+    const uid = user?.id || state.profile.id;
+    const updatedProfile = { ...state.profile, ...updates, id: uid };
     setState((prev) => ({ ...prev, profile: updatedProfile }));
     await syncMutation('profiles', 'upsert', updatedProfile);
     showToast('Profile settings saved');
   }
 
   async function completeOnboarding(onboardingData) {
+    const uid = user?.id || state.profile.id;
     const updatedProfile = {
       ...state.profile,
       ...onboardingData,
+      id: uid,
       onboarding_completed: true,
     };
     setState((prev) => ({ ...prev, profile: updatedProfile }));
