@@ -8,6 +8,7 @@ import {
   ChevronRight,
   TrendingUp,
   TrendingDown,
+  Calendar,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
@@ -48,13 +49,19 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
             {state.profile.name || 'Friend'}
           </h1>
         </div>
-        <div className="text-right">
-          <p className="text-[11px] text-zinc-400 font-medium">Budget Cycle</p>
-          <p className="text-xs font-semibold text-zinc-700">
+        <button
+          type="button"
+          onClick={() => onNavigate('budgets')}
+          className="text-right px-2.5 py-1.5 rounded-xl bg-white border border-zinc-200/80 hover:bg-zinc-50 transition"
+        >
+          <p className="text-[10px] text-zinc-400 font-medium flex items-center justify-end gap-1">
+            <Calendar className="w-3 h-3 text-emerald-700" /> Budget Cycle
+          </p>
+          <p className="text-[11px] font-semibold text-zinc-700">
             {formatDateDDMMYYYY(smartBudget.period.startISO)} –{' '}
             {formatDateDDMMYYYY(smartBudget.period.endISO)}
           </p>
-        </div>
+        </button>
       </div>
 
       {/* Total Available Balance Hero Card */}
@@ -136,26 +143,23 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-sm font-bold text-[#11382B]">Today's Smart Budget</h2>
+            <h2 className="text-sm font-bold text-[#11382B]">Today's Budget</h2>
             <p className="text-[11px] text-zinc-500">
               {smartBudget.period.remainingDays} days left in cycle
             </p>
           </div>
-          <span
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-              smartBudget.carryForwardDelta >= 0
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-amber-50 text-amber-700'
-            }`}
+          <button
+            type="button"
+            onClick={() => onNavigate('budgets')}
+            className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-semibold"
           >
-            {smartBudget.carryForwardDelta >= 0 ? '+' : ''}
-            {formatCurrency(smartBudget.carryForwardDelta, currency)}/day carry
-          </span>
+            Edit
+          </button>
         </div>
 
         <div className="grid grid-cols-3 gap-2 my-3">
           <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
-            <p className="text-[10px] font-medium text-zinc-500">Available Today</p>
+            <p className="text-[10px] font-medium text-zinc-500">Daily Target</p>
             <p className="text-sm font-bold tabular-nums text-[#11382B] mt-0.5">
               {formatCurrency(smartBudget.todayDailyBudget, currency)}
             </p>

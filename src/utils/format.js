@@ -79,29 +79,55 @@ export function formatMonthLabel(monthKey) {
 }
 
 /**
- * Get current budget period [startISO, endISO] given a reference date and budgetStartDay (1..28).
+ * Get current budget period [startISO, endISO] given:
+ * - optional explicit customStartISO & customEndISO
+ * - or recurring startDay (1..31, e.g. 14th to 13th of next month).
  */
-export function getBudgetPeriod(refDate = new Date(), startDay = 1) {
+export function getBudgetPeriod(refDate = new Date(), startDay = 1, customStartISO = null, customEndISO = null) {
   const d = refDate instanceof Date ? new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()) : parseLocalDate(refDate);
-  const safeStartDay = Math.max(1, Math.min(28, Number(startDay) || 1));
+  const msPerDay = 24 * 60 * 60 * 1000;
+
+  if (customStartISO && customEndISO && customStartISO <= customEndISO) {
+    const start = parseLocalDate(customStartISO);
+    const end = parseLocalDate(customEndISO);
+    const totalDays = Math.max(1, Math.round((end - start) / msPerDay) + 1);
+    const elapsedDays = Math.max(1, Math.min(totalDays, Math.round((d - start) / msPerDay) + 1));
+    const remainingDays = Math.max(1, Math.round((end - d) / msPerDay) + 1);
+
+    return {
+      startISO: customStartISO,
+      endISO: customEndISO,
+      todayISO: toISODate(d),
+      totalDays,
+      elapsedDays,
+      remainingDays,
+      isCustomRange: true,
+    };
+  }
+
+  const safeStartDay = Math.max(1, Math.min(31, Number(startDay) || 1));
+
+  const clampDay = (year, month, day) => {
+    const maxDay = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, Math.min(day, maxDay));
+  };
 
   let start;
   let end;
 
   if (d.getDate() >= safeStartDay) {
-    start = new Date(d.getFullYear(), d.getMonth(), safeStartDay);
-    end = new Date(d.getFullYear(), d.getMonth() + 1, safeStartDay);
+    start = clampDay(d.getFullYear(), d.getMonth(), safeStartDay);
+    end = clampDay(d.getFullYear(), d.getMonth() + 1, safeStartDay);
     end.setDate(end.getDate() - 1);
   } else {
-    start = new Date(d.getFullYear(), d.getMonth() - 1, safeStartDay);
-    end = new Date(d.getFullYear(), d.getMonth(), safeStartDay);
+    start = clampDay(d.getFullYear(), d.getMonth() - 1, safeStartDay);
+    end = clampDay(d.getFullYear(), d.getMonth(), safeStartDay);
     end.setDate(end.getDate() - 1);
   }
 
-  const msPerDay = 24 * 60 * 60 * 1000;
-  const totalDays = Math.round((end - start) / msPerDay) + 1;
-  const elapsedDays = Math.round((d - start) / msPerDay) + 1;
-  const remainingDays = Math.max(1, totalDays - elapsedDays + 1); // includes today
+  const totalDays = Math.max(1, Math.round((end - start) / msPerDay) + 1);
+  const elapsedDays = Math.max(1, Math.round((d - start) / msPerDay) + 1);
+  const remainingDays = Math.max(1, totalDays - elapsedDays + 1);
 
   return {
     startISO: toISODate(start),
@@ -110,5 +136,6 @@ export function getBudgetPeriod(refDate = new Date(), startDay = 1) {
     totalDays,
     elapsedDays,
     remainingDays,
+    isCustomRange: false,
   };
 }

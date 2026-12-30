@@ -10,8 +10,9 @@ export default function OnboardingModal() {
     monthly_income: state.profile.monthly_income || '',
     opening_balance: state.profile.opening_balance || '',
     monthly_budget: state.profile.monthly_budget || '',
+    daily_budget: state.profile.daily_budget || '',
     currency: state.profile.currency || 'INR',
-    budget_start_day: state.profile.budget_start_day || 1,
+    budget_start_day: state.profile.budget_start_day || 14,
   });
   const [saving, setSaving] = useState(false);
 
@@ -24,8 +25,9 @@ export default function OnboardingModal() {
         monthly_income: Number(form.monthly_income) || 0,
         opening_balance: Number(form.opening_balance) || 0,
         monthly_budget: Number(form.monthly_budget) || 0,
+        daily_budget: Number(form.daily_budget) || 0,
         currency: form.currency,
-        budget_start_day: Math.max(1, Math.min(28, Number(form.budget_start_day) || 1)),
+        budget_start_day: Math.max(1, Math.min(31, Number(form.budget_start_day) || 14)),
       });
     } finally {
       setSaving(false);
@@ -74,11 +76,11 @@ export default function OnboardingModal() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-600 mb-1">Budget Start Day</label>
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">Cycle Start Day (1–31)</label>
               <input
                 type="number"
                 min={1}
-                max={28}
+                max={31}
                 required
                 value={form.budget_start_day}
                 onChange={(e) => setForm({ ...form, budget_start_day: e.target.value })}
@@ -102,31 +104,41 @@ export default function OnboardingModal() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-zinc-600 mb-1">Monthly Income</label>
+              <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Monthly Income</label>
               <input
                 type="number"
-                min={0}
                 step="0.01"
                 required
                 value={form.monthly_income}
                 onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
-                placeholder="e.g. 60000"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none"
+                placeholder="60000"
+                className="w-full px-3 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-600 mb-1">Monthly Budget</label>
+              <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Monthly Budget</label>
               <input
                 type="number"
-                min={0}
                 step="0.01"
                 required
                 value={form.monthly_budget}
                 onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
-                placeholder="e.g. 18000"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none"
+                placeholder="18000"
+                className="w-full px-3 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Daily Budget</label>
+              <input
+                type="number"
+                step="0.01"
+                required
+                value={form.daily_budget}
+                onChange={(e) => setForm({ ...form, daily_budget: e.target.value })}
+                placeholder="600"
+                className="w-full px-3 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none"
               />
             </div>
           </div>

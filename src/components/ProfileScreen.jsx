@@ -23,8 +23,11 @@ export default function ProfileScreen({ onNavigate }) {
     updateProfile,
     signOut,
     resetDemoData,
+    clearAllData,
     showToast,
   } = useFinance();
+
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const [form, setForm] = useState({
     name: state.profile.name || '',
@@ -32,7 +35,8 @@ export default function ProfileScreen({ onNavigate }) {
     monthly_income: state.profile.monthly_income || 0,
     opening_balance: state.profile.opening_balance || 0,
     monthly_budget: state.profile.monthly_budget || 0,
-    budget_start_day: state.profile.budget_start_day || 1,
+    daily_budget: state.profile.daily_budget || 0,
+    budget_start_day: state.profile.budget_start_day || 14,
   });
 
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -56,7 +60,8 @@ export default function ProfileScreen({ onNavigate }) {
       monthly_income: Number(form.monthly_income) || 0,
       opening_balance: Number(form.opening_balance) || 0,
       monthly_budget: Number(form.monthly_budget) || 0,
-      budget_start_day: Math.max(1, Math.min(28, Number(form.budget_start_day) || 1)),
+      daily_budget: Number(form.daily_budget) || 0,
+      budget_start_day: Math.max(1, Math.min(31, Number(form.budget_start_day) || 14)),
     });
   }
 
@@ -133,12 +138,12 @@ export default function ProfileScreen({ onNavigate }) {
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
-              Budget Start Day
+              Cycle Start Day (1–31)
             </label>
             <input
               type="number"
               min={1}
-              max={28}
+              max={31}
               value={form.budget_start_day}
               onChange={(e) => setForm({ ...form, budget_start_day: e.target.value })}
               className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs tabular-nums"
@@ -146,13 +151,14 @@ export default function ProfileScreen({ onNavigate }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
-              Opening Bal
+              Opening Balance
             </label>
             <input
               type="number"
+              step="0.01"
               value={form.opening_balance}
               onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}
               className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
@@ -160,10 +166,11 @@ export default function ProfileScreen({ onNavigate }) {
           </div>
           <div>
             <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
-              Monthly Inc
+              Monthly Income
             </label>
             <input
               type="number"
+              step="0.01"
               value={form.monthly_income}
               onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
               className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
@@ -171,12 +178,25 @@ export default function ProfileScreen({ onNavigate }) {
           </div>
           <div>
             <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
-              Monthly Bud
+              Monthly Budget
             </label>
             <input
               type="number"
+              step="0.01"
               value={form.monthly_budget}
               onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
+              className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
+              Daily Budget
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              value={form.daily_budget}
+              onChange={(e) => setForm({ ...form, daily_budget: e.target.value })}
               className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
             />
           </div>
@@ -233,13 +253,16 @@ export default function ProfileScreen({ onNavigate }) {
             {isOnline ? 'Online' : 'Offline Mode'}
           </span>
         </div>
-        {pendingSyncCount > 0 && (
+        {isOnline && (
           <button
             type="button"
             onClick={syncNow}
             className="w-full py-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Sync {pendingSyncCount} Pending Change(s)
+            <RefreshCw className="w-3.5 h-3.5" />
+            {pendingSyncCount > 0
+              ? `Sync ${pendingSyncCount} Pending Change(s)`
+              : 'Sync & Refresh Cloud Data'}
           </button>
         )}
         <button
@@ -261,6 +284,41 @@ export default function ProfileScreen({ onNavigate }) {
           >
             <RotateCcw className="w-4 h-4" /> Reset Demo Data
           </button>
+        )}
+
+        {!confirmClear ? (
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            className="w-full py-3 rounded-2xl bg-white border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2"
+          >
+            <RotateCcw className="w-4 h-4" /> Delete All Data & Start Fresh
+          </button>
+        ) : (
+          <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+            <p className="text-xs font-semibold text-rose-800 text-center">
+              Delete all transactions, budgets, and goals? This cannot be undone.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  await clearAllData();
+                  setConfirmClear(false);
+                }}
+                className="py-2 rounded-xl bg-rose-600 text-white text-xs font-bold"
+              >
+                Yes, Delete All
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="py-2 rounded-xl bg-white border border-zinc-200 text-zinc-700 text-xs font-semibold"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         )}
 
         <button

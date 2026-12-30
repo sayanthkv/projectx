@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sliders, Plus, Trash2, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { Sliders, Plus, Trash2, AlertTriangle, CheckCircle2, Calendar, Pencil } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
 
@@ -15,26 +15,39 @@ export default function BudgetsScreen() {
   } = useFinance();
 
   const currency = state.profile.currency || 'INR';
-  const [editingMonthly, setEditingMonthly] = useState(false);
+  const [editingBudgets, setEditingBudgets] = useState(false);
   const [monthlyInput, setMonthlyInput] = useState(String(smartBudget.monthlyBudget));
-  const [startDayInput, setStartDayInput] = useState(String(state.profile.budget_start_day || 1));
+  const [dailyInput, setDailyInput] = useState(String(smartBudget.todayDailyBudget));
+  const [cycleMode, setCycleMode] = useState(
+    state.profile.cycle_start_date && state.profile.cycle_end_date ? 'custom' : 'recurring'
+  );
+  const [startDayInput, setStartDayInput] = useState(String(state.profile.budget_start_day || 14));
+  const [customStart, setCustomStart] = useState(
+    state.profile.cycle_start_date || smartBudget.period.startISO
+  );
+  const [customEnd, setCustomEnd] = useState(
+    state.profile.cycle_end_date || smartBudget.period.endISO
+  );
 
   const [showAddCat, setShowAddCat] = useState(false);
   const [catName, setCatName] = useState(allExpenseCategories[0] || 'Food');
   const [catLimit, setCatLimit] = useState('');
 
-  async function saveMonthlyBudget(e) {
+  async function saveBudgetsAndDates(e) {
     e.preventDefault();
     await updateProfile({
-      monthly_budget: Math.max(0, Number(monthlyInput) || 0),
-      budget_start_day: Math.max(1, Math.min(28, Number(startDayInput) || 1)),
+      monthly_budget: Number(monthlyInput) || 0,
+      daily_budget: Number(dailyInput) || 0,
+      budget_start_day: Math.max(1, Math.min(31, Number(startDayInput) || 14)),
+      cycle_start_date: cycleMode === 'custom' ? customStart : null,
+      cycle_end_date: cycleMode === 'custom' ? customEnd : null,
     });
-    setEditingMonthly(false);
+    setEditingBudgets(false);
   }
 
   async function handleAddCatBudget(e) {
     e.preventDefault();
-    if (!catLimit || Number(catLimit) <= 0) return;
+    if (catLimit === '' || Number.isNaN(Number(catLimit))) return;
     await upsertBudgetCategory(catName, Number(catLimit));
     setCatLimit('');
     setShowAddCat(false);
@@ -44,9 +57,10 @@ export default function BudgetsScreen() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#11382B]">Smart Budgets</h1>
-          <p className="text-xs text-zinc-500">
-            Cycle: {formatDateDDMMYYYY(smartBudget.period.startISO)} –{' '}
+          <h1 className="text-xl font-bold text-[#11382B]">Budgets & Cycle</h1>
+          <p className="text-xs text-zinc-500 flex items-center gap-1 mt-0.5">
+            <Calendar className="w-3.5 h-3.5 text-emerald-700" />
+            {formatDateDDMMYYYY(smartBudget.period.startISO)} –{' '}
             {formatDateDDMMYYYY(smartBudget.period.endISO)}
           </p>
         </div>
@@ -54,30 +68,36 @@ export default function BudgetsScreen() {
           type="button"
           onClick={() => {
             setMonthlyInput(String(smartBudget.monthlyBudget));
-            setStartDayInput(String(state.profile.budget_start_day || 1));
-            setEditingMonthly((v) => !v);
+            setDailyInput(String(smartBudget.todayDailyBudget));
+            setStartDayInput(String(state.profile.budget_start_day || 14));
+            setCustomStart(state.profile.cycle_start_date || smartBudget.period.startISO);
+            setCustomEnd(state.profile.cycle_end_date || smartBudget.period.endISO);
+            setCycleMode(
+              state.profile.cycle_start_date && state.profile.cycle_end_date ? 'custom' : 'recurring'
+            );
+            setEditingBudgets((v) => !v);
           }}
           className="px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-[#11382B] flex items-center gap-1.5"
         >
-          <Sliders className="w-3.5 h-3.5" /> Edit Budget
+          <Sliders className="w-3.5 h-3.5" /> Edit All
         </button>
       </div>
 
-      {editingMonthly && (
+      {editingBudgets && (
         <form
-          onSubmit={saveMonthlyBudget}
+          onSubmit={saveBudgetsAndDates}
           className="bg-white rounded-3xl p-4 border border-emerald-200 shadow-xs space-y-3"
         >
-          <h3 className="text-xs font-bold text-[#11382B]">Update Monthly Budget</h3>
+          <h3 className="text-xs font-bold text-[#11382B]">Edit Budgets & Monthly Cycle Dates</h3>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
-                Monthly Limit ({currency})
+                Monthly Budget ({currency})
               </label>
               <input
                 type="number"
-                min={0}
-                step="100"
+                step="0.01"
                 required
                 value={monthlyInput}
                 onChange={(e) => setMonthlyInput(e.target.value)}
@@ -86,29 +106,95 @@ export default function BudgetsScreen() {
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
-                Cycle Start Day (1–28)
+                Daily Budget ({currency})
               </label>
               <input
                 type="number"
-                min={1}
-                max={28}
+                step="0.01"
                 required
-                value={startDayInput}
-                onChange={(e) => setStartDayInput(e.target.value)}
+                value={dailyInput}
+                onChange={(e) => setDailyInput(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-bold tabular-nums"
               />
             </div>
           </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-zinc-500 mb-1.5">
+              Monthly Cycle Dates
+            </label>
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 rounded-xl mb-2.5">
+              <button
+                type="button"
+                onClick={() => setCycleMode('recurring')}
+                className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+                  cycleMode === 'recurring' ? 'bg-white text-[#11382B] shadow-2xs' : 'text-zinc-500'
+                }`}
+              >
+                Recurring Day (e.g. 14th)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCycleMode('custom')}
+                className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+                  cycleMode === 'custom' ? 'bg-white text-[#11382B] shadow-2xs' : 'text-zinc-500'
+                }`}
+              >
+                Custom Start & End
+              </button>
+            </div>
+
+            {cycleMode === 'recurring' ? (
+              <div>
+                <label className="block text-[11px] text-zinc-500 mb-1">
+                  Day of month your cycle starts (1–31)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={31}
+                  required
+                  value={startDayInput}
+                  onChange={(e) => setStartDayInput(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-bold tabular-nums"
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] text-zinc-500 mb-1">Start Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={customStart}
+                    onChange={(e) => setCustomStart(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-zinc-500 mb-1">End Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={customEnd}
+                    onChange={(e) => setCustomEnd(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex gap-2">
             <button
               type="submit"
               className="flex-1 py-2.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
             >
-              Save Budget
+              Save Changes
             </button>
             <button
               type="button"
-              onClick={() => setEditingMonthly(false)}
+              onClick={() => setEditingBudgets(false)}
               className="px-4 py-2.5 rounded-xl bg-zinc-100 text-zinc-600 text-xs font-semibold"
             >
               Cancel
@@ -117,19 +203,19 @@ export default function BudgetsScreen() {
         </form>
       )}
 
-      {/* Daily vs Monthly Smart Carry-Forward Card */}
+      {/* Daily & Monthly Budget Card */}
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-4">
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-bold text-[#11382B]">Daily Carry-Forward Budget</h2>
-            <span className="text-[11px] font-semibold text-zinc-500">
-              Base: {formatCurrency(smartBudget.initialDailyAllocation, currency)}/day
+            <h2 className="text-sm font-bold text-[#11382B]">Daily Budget</h2>
+            <span className="text-[11px] font-medium text-zinc-500">
+              Independent target (no hard limit)
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
-              <p className="text-[10px] text-zinc-500">Daily Budget</p>
+              <p className="text-[10px] text-zinc-500">Daily Target</p>
               <p className="text-sm font-bold tabular-nums text-[#11382B] mt-0.5">
                 {formatCurrency(smartBudget.todayDailyBudget, currency)}
               </p>
@@ -186,15 +272,6 @@ export default function BudgetsScreen() {
             </div>
           </div>
         </div>
-
-        <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-start gap-2">
-          <Info className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-emerald-900 leading-relaxed">
-            Your daily budget reconciles directly with your remaining monthly budget (
-            {formatCurrency(Math.max(0, smartBudget.monthlyBudget - smartBudget.spentBeforeToday), currency)}{' '}
-            ÷ {smartBudget.period.remainingDays} days), so unused amounts carry forward without double-counting.
-          </p>
-        </div>
       </div>
 
       {/* Category Budgets */}
@@ -202,14 +279,14 @@ export default function BudgetsScreen() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-[#11382B]">Category Budgets</h2>
-            <p className="text-[11px] text-zinc-500">Alerts at 75%, 90%, and exceeded</p>
+            <p className="text-[11px] text-zinc-500">Tap edit or add category limits</p>
           </div>
           <button
             type="button"
             onClick={() => setShowAddCat((v) => !v)}
             className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center gap-1"
           >
-            <Plus className="w-3.5 h-3.5" /> Add
+            <Plus className="w-3.5 h-3.5" /> Add / Edit
           </button>
         </div>
 
@@ -229,7 +306,7 @@ export default function BudgetsScreen() {
               </select>
               <input
                 type="number"
-                min={1}
+                step="0.01"
                 required
                 value={catLimit}
                 onChange={(e) => setCatLimit(e.target.value)}
@@ -280,14 +357,28 @@ export default function BudgetsScreen() {
                         </span>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteBudgetCategory(cb.id)}
-                      className="text-zinc-400 hover:text-rose-600"
-                      aria-label={`Remove ${cb.category} budget`}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCatName(cb.category);
+                          setCatLimit(String(cb.monthly_limit));
+                          setShowAddCat(true);
+                        }}
+                        className="text-zinc-400 hover:text-[#11382B] p-1"
+                        aria-label={`Edit ${cb.category} budget`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteBudgetCategory(cb.id)}
+                        className="text-zinc-400 hover:text-rose-600 p-1"
+                        aria-label={`Remove ${cb.category} budget`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] text-zinc-600 mb-1.5 tabular-nums">

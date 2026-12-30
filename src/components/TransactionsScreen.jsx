@@ -212,16 +212,14 @@ export default function TransactionsScreen({ onEditTx }) {
                     </p>
                   </div>
 
-                  {!isTransfer && (
-                    <button
-                      type="button"
-                      onClick={() => onEditTx(tx)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-[#11382B] hover:bg-zinc-100"
-                      aria-label="Edit transaction"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onEditTx(tx)}
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-[#11382B] hover:bg-zinc-100"
+                    aria-label="Edit transaction"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => deleteTransaction(tx.id)}

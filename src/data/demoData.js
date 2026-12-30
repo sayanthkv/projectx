@@ -11,7 +11,10 @@ export function buildDemoData() {
     monthly_income: 75000,
     opening_balance: 32500,
     monthly_budget: 24000,
-    budget_start_day: 1,
+    daily_budget: 800,
+    budget_start_day: 14,
+    cycle_start_date: null,
+    cycle_end_date: null,
     emergency_fund_target: 150000,
     custom_categories: ['Coffee & Snacks', 'Subscriptions'],
     notification_prefs: {

@@ -84,16 +84,21 @@ export function calculateBalances(profile, transactions = [], savingsGoals = [])
 }
 
 /**
- * Smart Daily & Monthly Budget Engine with exact carry-forward reconciliation.
- * Avoids double-counting:
- *   Today's Daily Budget = Remaining Monthly Budget at start of today / Remaining Days (including today).
- *   Unused daily budget or overspending automatically adjusts future daily allocations while
- *   guaranteeing: spentBeforeToday + todayDailyBudget * remainingDays === monthlyBudget.
+ * Daily & Monthly Budget Calculator.
+ * - Does NOT divide monthlyBudget across days; uses the user's explicit daily_budget.
+ * - Supports negative remaining balances and negative budget/balance values.
+ * - Supports custom monthly cycle dates (e.g., 14th to 13th or explicit start/end dates).
  */
 export function calculateSmartBudget(profile, transactions = [], refDate = new Date()) {
-  const monthlyBudget = Math.max(0, Number(profile?.monthly_budget) || 0);
+  const monthlyBudget = Number(profile?.monthly_budget) || 0;
+  const dailyBudget = Number(profile?.daily_budget) || 0;
   const startDay = Number(profile?.budget_start_day) || 1;
-  const period = getBudgetPeriod(refDate, startDay);
+  const period = getBudgetPeriod(
+    refDate,
+    startDay,
+    profile?.cycle_start_date || null,
+    profile?.cycle_end_date || null
+  );
 
   let spentBeforeToday = 0;
   let spentToday = 0;
@@ -122,22 +127,16 @@ export function calculateSmartBudget(profile, transactions = [], refDate = new D
 
   const monthlySpent = spentBeforeToday + spentToday;
   const monthlyRemaining = monthlyBudget - monthlySpent;
-  const remainingAtStartOfToday = monthlyBudget - spentBeforeToday;
 
-  const initialDailyAllocation = period.totalDays > 0 ? monthlyBudget / period.totalDays : 0;
-  const todayDailyBudget = remainingAtStartOfToday > 0
-    ? remainingAtStartOfToday / period.remainingDays
-    : 0;
-
+  const todayDailyBudget = dailyBudget;
   const todayRemaining = todayDailyBudget - spentToday;
-  const carryForwardDelta = todayDailyBudget - initialDailyAllocation;
 
   const monthlyUtilizationPct = monthlyBudget > 0
-    ? Math.min(999, (monthlySpent / monthlyBudget) * 100)
-    : 0;
+    ? (monthlySpent / monthlyBudget) * 100
+    : monthlySpent > 0 ? 100 : 0;
 
   const dailyUtilizationPct = todayDailyBudget > 0
-    ? Math.min(999, (spentToday / todayDailyBudget) * 100)
+    ? (spentToday / todayDailyBudget) * 100
     : spentToday > 0 ? 100 : 0;
 
   return {
@@ -146,15 +145,13 @@ export function calculateSmartBudget(profile, transactions = [], refDate = new D
     monthlySpent,
     monthlyRemaining,
     monthlyUtilizationPct,
-    initialDailyAllocation,
     todayDailyBudget,
     spentBeforeToday,
     spentToday,
     todayRemaining,
     dailyUtilizationPct,
-    carryForwardDelta,
     periodIncome,
-    periodSaved: Math.max(0, periodSaved),
+    periodSaved,
   };
 }
 

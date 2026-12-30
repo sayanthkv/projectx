@@ -18,25 +18,20 @@ export function generateSmartInsights({
   const smart = calculateSmartBudget(profile, transactions, new Date());
 
   // 1. Today's remaining budget insight
-  if (smart.monthlyBudget > 0) {
+  if (smart.todayDailyBudget !== 0 || smart.spentToday !== 0) {
     if (smart.todayRemaining >= 0) {
       insights.push({
         id: 'daily-remaining',
-        tone: smart.carryForwardDelta >= 0 ? 'positive' : 'neutral',
+        tone: 'positive',
         title: `You have ${formatCurrency(smart.todayRemaining, currency)} left for today`,
-        body:
-          smart.carryForwardDelta > 1
-            ? `Smart carry-forward added ${formatCurrency(smart.carryForwardDelta, currency)}/day from your earlier savings.`
-            : smart.carryForwardDelta < -1
-              ? `Adjusted by ${formatCurrency(Math.abs(smart.carryForwardDelta), currency)}/day to keep your monthly budget on track.`
-              : `Your daily allocation is steady at ${formatCurrency(smart.todayDailyBudget, currency)}.`,
+        body: `Your daily budget target is ${formatCurrency(smart.todayDailyBudget, currency)}.`,
       });
     } else {
       insights.push({
         id: 'daily-overspent',
         tone: 'warning',
-        title: `Today's spending exceeded by ${formatCurrency(Math.abs(smart.todayRemaining), currency)}`,
-        body: `Future daily budgets will automatically rebalance to protect your ${formatCurrency(smart.monthlyBudget, currency)} monthly limit.`,
+        title: `Today's daily balance is ${formatCurrency(smart.todayRemaining, currency)}`,
+        body: `You've spent ${formatCurrency(smart.spentToday, currency)} today against a ${formatCurrency(smart.todayDailyBudget, currency)} daily target.`,
       });
     }
   }

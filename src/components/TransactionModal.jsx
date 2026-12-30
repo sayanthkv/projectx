@@ -73,8 +73,8 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
     setError('');
 
     const numAmount = Number(amount);
-    if (!numAmount || numAmount <= 0) {
-      setError('Please enter an amount greater than 0.');
+    if (Number.isNaN(numAmount) || numAmount === 0) {
+      setError('Please enter a non-zero amount (negative values are allowed).');
       return;
     }
 
@@ -159,12 +159,11 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
             <input
               type="number"
               step="0.01"
-              min="0.01"
               required
               autoFocus
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00"
+              placeholder="0.00 (negative allowed)"
               className="w-full px-4 py-3 rounded-2xl bg-zinc-50 border border-zinc-200 text-2xl font-bold tabular-nums text-[#11382B] focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
             />
           </div>

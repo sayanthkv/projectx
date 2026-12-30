@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { SINGLE_USER_AUTH } from '../config/auth';
 import { buildDemoData } from '../data/demoData';
 import { addDaysISO, formatCurrency, toISODate } from '../utils/format';
 import {
@@ -22,7 +23,10 @@ const EMPTY_USER_STATE = {
     monthly_income: 0,
     opening_balance: 0,
     monthly_budget: 0,
-    budget_start_day: 1,
+    daily_budget: 0,
+    budget_start_day: 14,
+    cycle_start_date: null,
+    cycle_end_date: null,
     emergency_fund_target: 100000,
     custom_categories: [],
     notification_prefs: {
@@ -204,15 +208,15 @@ export function FinanceProvider({ children }) {
       ]);
 
       setState((prev) => ({
-        profile: profRes.data || { ...EMPTY_USER_STATE.profile, id: uid },
-        transactions: txRes.data || prev.transactions,
-        budget_categories: bcRes.data || prev.budget_categories,
-        savings_goals: goalsRes.data || prev.savings_goals,
-        savings_contributions: contribRes.data || prev.savings_contributions,
-        subscriptions: subsRes.data || prev.subscriptions,
-        upcoming_expenses: upRes.data || prev.upcoming_expenses,
-        wishlist_items: wishRes.data || prev.wishlist_items,
-        no_spend_days: nsRes.data || prev.no_spend_days,
+        profile: profRes.data || prev.profile || { ...EMPTY_USER_STATE.profile, id: uid },
+        transactions: Array.isArray(txRes.data) ? txRes.data : prev.transactions,
+        budget_categories: Array.isArray(bcRes.data) ? bcRes.data : prev.budget_categories,
+        savings_goals: Array.isArray(goalsRes.data) ? goalsRes.data : prev.savings_goals,
+        savings_contributions: Array.isArray(contribRes.data) ? contribRes.data : prev.savings_contributions,
+        subscriptions: Array.isArray(subsRes.data) ? subsRes.data : prev.subscriptions,
+        upcoming_expenses: Array.isArray(upRes.data) ? upRes.data : prev.upcoming_expenses,
+        wishlist_items: Array.isArray(wishRes.data) ? wishRes.data : prev.wishlist_items,
+        no_spend_days: Array.isArray(nsRes.data) ? nsRes.data : prev.no_spend_days,
       }));
     } catch (err) {
       console.warn('Supabase load fallback to local cache:', err);
@@ -262,29 +266,49 @@ export function FinanceProvider({ children }) {
   }
 
   async function syncNow() {
-    if (!isOnline || syncQueue.length === 0 || !isSupabaseConfigured || !supabase) return;
+    if (!isOnline || !isSupabaseConfigured || !supabase || !user?.id) return;
     setIsSyncing(true);
-    const remaining = [];
-    for (const item of syncQueue) {
-      try {
-        await executeSyncItem(item);
-      } catch {
-        remaining.push(item);
+    try {
+      if (syncQueue.length > 0) {
+        const remaining = [];
+        for (const item of syncQueue) {
+          try {
+            await executeSyncItem(item);
+          } catch {
+            remaining.push(item);
+          }
+        }
+        setSyncQueue(remaining);
+        localStorage.setItem(`pennywise_queue_${user.id}`, JSON.stringify(remaining));
+        if (remaining.length === 0) showToast('All offline changes synced');
       }
+      await loadUserState(user.id);
+    } finally {
+      setIsSyncing(false);
     }
-    setSyncQueue(remaining);
-    if (user?.id) {
-      localStorage.setItem(`pennywise_queue_${user.id}`, JSON.stringify(remaining));
-    }
-    setIsSyncing(false);
-    if (remaining.length === 0) showToast('All offline changes synced');
   }
 
   useEffect(() => {
-    if (isOnline && syncQueue.length > 0) {
+    if (isOnline && user?.id && !isDemoMode) {
       syncNow();
     }
   }, [isOnline]);
+
+  // Auto-refresh from Supabase when switching back to the app on phone or laptop
+  useEffect(() => {
+    if (!user?.id || isDemoMode || !isSupabaseConfigured) return;
+    const handleRefresh = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        loadUserState(user.id);
+      }
+    };
+    window.addEventListener('focus', handleRefresh);
+    document.addEventListener('visibilitychange', handleRefresh);
+    return () => {
+      window.removeEventListener('focus', handleRefresh);
+      document.removeEventListener('visibilitychange', handleRefresh);
+    };
+  }, [user?.id, isDemoMode]);
 
   // Auth Actions
   async function signUp({ email, password, name }) {
@@ -324,16 +348,50 @@ export function FinanceProvider({ children }) {
   }
 
   async function signIn({ email, password }) {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      setUser(data.user);
-      setIsDemoMode(false);
-      await loadUserState(data.user.id);
-      return data;
+    const cleanEmail = email.trim().toLowerCase();
+    if (
+      cleanEmail !== SINGLE_USER_AUTH.email.toLowerCase() ||
+      password !== SINGLE_USER_AUTH.password
+    ) {
+      throw new Error('Invalid email or password.');
     }
 
-    const localUser = { id: `local-${email.toLowerCase()}`, email, name: email.split('@')[0] };
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (!error && data?.user) {
+        setUser(data.user);
+        setIsDemoMode(false);
+        await loadUserState(data.user.id);
+        return data;
+      }
+
+      // If this single user doesn't exist in Supabase Auth yet, provision it once
+      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: { data: { name: SINGLE_USER_AUTH.name } },
+      });
+      if (signUpErr) {
+        throw new Error(
+          signUpErr.message ||
+            'Could not sign in to Supabase. Create this user in Supabase Auth → Users.'
+        );
+      }
+      if (signUpData?.session?.user) {
+        setUser(signUpData.session.user);
+        setIsDemoMode(false);
+        await loadUserState(signUpData.session.user.id);
+        return signUpData;
+      }
+      throw new Error(
+        'User created in Supabase! Please confirm the email or enable Auto-Confirm in Supabase Auth, then log in.'
+      );
+    }
+
+    const localUser = { id: 'owner-user', email: cleanEmail, name: SINGLE_USER_AUTH.name };
     localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(localUser));
     setUser(localUser);
     setIsDemoMode(false);
@@ -343,7 +401,7 @@ export function FinanceProvider({ children }) {
     } else {
       setState({
         ...EMPTY_USER_STATE,
-        profile: { ...EMPTY_USER_STATE.profile, id: localUser.id, name: localUser.name },
+        profile: { ...EMPTY_USER_STATE.profile, id: localUser.id, name: SINGLE_USER_AUTH.name },
       });
     }
     return { user: localUser };
@@ -385,6 +443,49 @@ export function FinanceProvider({ children }) {
     showToast('Demo data reset to defaults');
   }
 
+  async function clearAllData() {
+    const uid = user?.id || 'owner-user';
+    const freshState = {
+      ...EMPTY_USER_STATE,
+      profile: {
+        ...EMPTY_USER_STATE.profile,
+        id: uid,
+        name: state.profile.name || '',
+      },
+    };
+    setState(freshState);
+
+    if (isDemoMode) {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(freshState));
+      showToast('All data cleared. Starting fresh!');
+      return;
+    }
+
+    localStorage.setItem(`pennywise_data_${uid}`, JSON.stringify(freshState));
+    localStorage.removeItem(`pennywise_queue_${uid}`);
+    setSyncQueue([]);
+
+    if (isSupabaseConfigured && supabase && user?.id && isOnline) {
+      try {
+        await Promise.all([
+          supabase.from('transactions').delete().eq('user_id', user.id),
+          supabase.from('budget_categories').delete().eq('user_id', user.id),
+          supabase.from('savings_contributions').delete().eq('user_id', user.id),
+          supabase.from('savings_goals').delete().eq('user_id', user.id),
+          supabase.from('subscriptions').delete().eq('user_id', user.id),
+          supabase.from('upcoming_expenses').delete().eq('user_id', user.id),
+          supabase.from('wishlist_items').delete().eq('user_id', user.id),
+          supabase.from('no_spend_days').delete().eq('user_id', user.id),
+          supabase.from('budgets').delete().eq('user_id', user.id),
+          supabase.from('profiles').upsert(freshState.profile),
+        ]);
+      } catch (err) {
+        console.warn('Supabase clear partial error:', err);
+      }
+    }
+    showToast('All data cleared. Starting fresh!');
+  }
+
   // Profile & Onboarding
   async function updateProfile(updates) {
     const updatedProfile = { ...state.profile, ...updates };
@@ -414,10 +515,10 @@ export function FinanceProvider({ children }) {
     await updateProfile({ custom_categories: nextCats });
   }
 
-  // Transactions (with duplicate submission guard)
+  // Transactions (with duplicate submission guard; allows negative values & never blocks on budget limits)
   async function addTransaction(txInput) {
     const amount = Number(txInput.amount);
-    if (!amount || amount <= 0) throw new Error('Amount must be greater than 0');
+    if (Number.isNaN(amount) || amount === 0) throw new Error('Amount cannot be 0');
 
     const fingerprint = `${txInput.type}|${amount}|${txInput.category}|${txInput.description.trim()}|${txInput.date}`;
     const now = Date.now();
@@ -851,6 +952,7 @@ export function FinanceProvider({ children }) {
     resetPassword,
     enterDemoMode,
     resetDemoData,
+    clearAllData,
     syncNow,
     updateProfile,
     completeOnboarding,
