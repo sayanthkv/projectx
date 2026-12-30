@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sliders, Plus, Trash2, AlertTriangle, CheckCircle2, Calendar, Pencil } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
+import CycleCalendarPicker from './CycleCalendarPicker';
 
 export default function BudgetsScreen() {
   const {
@@ -144,45 +145,17 @@ export default function BudgetsScreen() {
               </button>
             </div>
 
-            {cycleMode === 'recurring' ? (
-              <div>
-                <label className="block text-[11px] text-zinc-500 mb-1">
-                  Day of month your cycle starts (1–31)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={31}
-                  required
-                  value={startDayInput}
-                  onChange={(e) => setStartDayInput(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-bold tabular-nums"
-                />
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[10px] text-zinc-500 mb-1">Start Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={customStart}
-                    onChange={(e) => setCustomStart(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] text-zinc-500 mb-1">End Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={customEnd}
-                    onChange={(e) => setCustomEnd(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs"
-                  />
-                </div>
-              </div>
-            )}
+            <CycleCalendarPicker
+              mode={cycleMode}
+              startDay={startDayInput}
+              onSelectStartDay={(day) => setStartDayInput(String(day))}
+              customStart={customStart}
+              customEnd={customEnd}
+              onSelectCustomRange={(start, end) => {
+                setCustomStart(start);
+                setCustomEnd(end);
+              }}
+            />
           </div>
 
           <div className="flex gap-2">
