@@ -12,7 +12,7 @@ import ProfileScreen from './components/ProfileScreen';
 import TransactionModal from './components/TransactionModal';
 
 function AppShell() {
-  const { user, isDemoMode, authLoading, state } = useFinance();
+  const { user, authLoading, state } = useFinance();
   const [activeTab, setActiveTab] = useState('home');
   const [txModal, setTxModal] = useState({ open: false, type: 'expense', editTx: null });
 
@@ -25,11 +25,11 @@ function AppShell() {
     );
   }
 
-  if (!user && !isDemoMode) {
+  if (!user) {
     return <AuthScreen />;
   }
 
-  const needsOnboarding = !isDemoMode && !state.profile.onboarding_completed;
+  const needsOnboarding = !state.profile.onboarding_completed;
 
   function openAddTx(type = 'expense') {
     setTxModal({ open: true, type, editTx: null });

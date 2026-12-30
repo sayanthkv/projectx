@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, ArrowRight, Sparkles, Lock } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Lock } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 
 export default function AuthScreen() {
-  const { signIn, enterDemoMode } = useFinance();
+  const { signIn } = useFinance();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -98,24 +98,6 @@ export default function AuthScreen() {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        <div className="relative my-5">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-zinc-200" />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="bg-white px-3 text-zinc-400 font-medium">or preview</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={enterDemoMode}
-          className="w-full py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#11382B] border border-emerald-200 font-semibold text-sm flex items-center justify-center gap-2 transition"
-        >
-          <Sparkles className="w-4 h-4 text-emerald-600" />
-          Try Interactive Demo Mode
-        </button>
       </div>
     </div>
   );

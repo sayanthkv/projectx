@@ -1,9 +1,8 @@
 /**
  * Single-user hardcoded credentials for Project X.
- * Replace email and password with your personal credentials.
  */
 export const SINGLE_USER_AUTH = {
-  email: 'admin@projectx.app',
-  password: 'changeme123',
-  name: 'Owner',
+  email: 'sayanthsajeev721@gmail.com',
+  password: 'Sayanth@2026!',
+  name: 'Sayanth',
 };

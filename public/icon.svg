@@ -4,11 +4,15 @@
       <stop offset="0%" stop-color="#144535"/>
       <stop offset="100%" stop-color="#0B261D"/>
     </linearGradient>
-    <linearGradient id="emeraldGrad" x1="128" y1="128" x2="384" y2="384" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bar1" x1="0" y1="260" x2="0" y2="388" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#6EE7B7"/>
       <stop offset="100%" stop-color="#10B981"/>
     </linearGradient>
-    <linearGradient id="creamGrad" x1="384" y1="128" x2="128" y2="384" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bar2" x1="0" y1="196" x2="0" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="bar3" x1="0" y1="132" x2="0" y2="388" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
       <stop offset="100%" stop-color="#D1FAE5"/>
     </linearGradient>
@@ -16,16 +20,17 @@
 
   <!-- Base Rounded Square -->
   <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
-  <rect x="28" y="28" width="456" height="456" rx="94" stroke="#10B981" stroke-opacity="0.25" stroke-width="4"/>
+  <rect x="28" y="28" width="456" height="456" rx="94" stroke="#10B981" stroke-opacity="0.24" stroke-width="4"/>
 
-  <!-- Subtle Financial Ring -->
-  <circle cx="256" cy="256" r="158" fill="#10B981" fill-opacity="0.08" stroke="#34D399" stroke-opacity="0.22" stroke-width="6"/>
+  <!-- Subtle Glow Ring -->
+  <circle cx="256" cy="256" r="164" fill="#10B981" fill-opacity="0.07"/>
 
-  <!-- Geometric Project X Monogram -->
-  <path d="M148 148L364 364" stroke="url(#emeraldGrad)" stroke-width="48" stroke-linecap="round"/>
-  <path d="M364 148L148 364" stroke="url(#creamGrad)" stroke-width="48" stroke-linecap="round"/>
+  <!-- Rising Financial Bars -->
+  <rect x="120" y="264" width="64" height="124" rx="22" fill="url(#bar1)"/>
+  <rect x="224" y="200" width="64" height="188" rx="22" fill="url(#bar2)"/>
+  <rect x="328" y="136" width="64" height="252" rx="22" fill="url(#bar3)"/>
 
-  <!-- Upward Growth Dot & Accent -->
-  <circle cx="364" cy="148" r="22" fill="#34D399"/>
-  <circle cx="364" cy="148" r="10" fill="#ECFDF5"/>
+  <!-- Upward Trend Line -->
+  <path d="M132 216L248 156L368 96" stroke="#34D399" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M332 92H372V132" stroke="#34D399" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

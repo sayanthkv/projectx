@@ -15,14 +15,12 @@ import { CURRENCY_CONFIG } from '../utils/format';
 export default function ProfileScreen({ onNavigate }) {
   const {
     user,
-    isDemoMode,
     isOnline,
     pendingSyncCount,
     syncNow,
     state,
     updateProfile,
     signOut,
-    resetDemoData,
     clearAllData,
     showToast,
   } = useFinance();
@@ -90,7 +88,7 @@ export default function ProfileScreen({ onNavigate }) {
         <div>
           <h1 className="text-xl font-bold text-[#11382B]">Profile & Settings</h1>
           <p className="text-xs text-zinc-500">
-            {isDemoMode ? 'Interactive Demo Account' : user?.email || 'Personal Account'}
+            {user?.email || 'Personal Account'}
           </p>
         </div>
         <button
@@ -276,16 +274,6 @@ export default function ProfileScreen({ onNavigate }) {
 
       {/* Account Actions */}
       <div className="space-y-2">
-        {isDemoMode && (
-          <button
-            type="button"
-            onClick={resetDemoData}
-            className="w-full py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center justify-center gap-2"
-          >
-            <RotateCcw className="w-4 h-4" /> Reset Demo Data
-          </button>
-        )}
-
         {!confirmClear ? (
           <button
             type="button"
@@ -327,7 +315,7 @@ export default function ProfileScreen({ onNavigate }) {
           className="w-full py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2"
         >
           <LogOut className="w-4 h-4" />
-          {isDemoMode ? 'Exit Demo & Sign In' : 'Log Out'}
+          Log Out
         </button>
       </div>
     </div>

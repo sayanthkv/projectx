@@ -25,7 +25,7 @@ const NAV_ITEMS = [
 ];
 
 export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }) {
-  const { isDemoMode, isOnline, pendingSyncCount, isSyncing, syncNow, notifications, toast } =
+  const { isOnline, pendingSyncCount, isSyncing, syncNow, notifications, toast } =
     useFinance();
   const [showNotifs, setShowNotifs] = useState(false);
 
@@ -45,11 +45,6 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
                 <span className="font-display font-bold text-base text-[#11382B] tracking-tight">
                   Project X
                 </span>
-                {isDemoMode && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
-                    Demo Data
-                  </span>
-                )}
               </div>
             </div>
           </div>
