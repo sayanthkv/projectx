@@ -1,0 +1,19 @@
+{
+  "name": "Project X — Personal Finance & Smart Savings",
+  "short_name": "Project X",
+  "description": "Manage daily spending, smart carry-forward budgets, and personal savings goals.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F8F6",
+  "theme_color": "#11382B",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

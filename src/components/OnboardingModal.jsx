@@ -1,0 +1,146 @@
+import React, { useState } from 'react';
+import { Sparkles, CheckCircle2 } from 'lucide-react';
+import { useFinance } from '../context/FinanceContext';
+import { CURRENCY_CONFIG } from '../utils/format';
+
+export default function OnboardingModal() {
+  const { state, completeOnboarding } = useFinance();
+  const [form, setForm] = useState({
+    name: state.profile.name || '',
+    monthly_income: state.profile.monthly_income || '',
+    opening_balance: state.profile.opening_balance || '',
+    monthly_budget: state.profile.monthly_budget || '',
+    currency: state.profile.currency || 'INR',
+    budget_start_day: state.profile.budget_start_day || 1,
+  });
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await completeOnboarding({
+        name: form.name.trim() || 'User',
+        monthly_income: Number(form.monthly_income) || 0,
+        opening_balance: Number(form.opening_balance) || 0,
+        monthly_budget: Number(form.monthly_budget) || 0,
+        currency: form.currency,
+        budget_start_day: Math.max(1, Math.min(28, Number(form.budget_start_day) || 1)),
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
+        <div className="flex items-center gap-2.5 mb-2">
+          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-[#11382B]">Set up your finances</h2>
+            <p className="text-xs text-zinc-500">You can change these anytime in Profile.</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 mt-5">
+          <div>
+            <label className="block text-xs font-semibold text-zinc-600 mb-1">Your Name</label>
+            <input
+              type="text"
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="e.g. Priya Nair"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">Currency</label>
+              <select
+                value={form.currency}
+                onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm focus:outline-none"
+              >
+                {Object.entries(CURRENCY_CONFIG).map(([code, cfg]) => (
+                  <option key={code} value={code}>
+                    {cfg.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">Budget Start Day</label>
+              <input
+                type="number"
+                min={1}
+                max={28}
+                required
+                value={form.budget_start_day}
+                onChange={(e) => setForm({ ...form, budget_start_day: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-600 mb-1">
+              Initial Available Balance
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              required
+              value={form.opening_balance}
+              onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}
+              placeholder="e.g. 25000"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">Monthly Income</label>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                value={form.monthly_income}
+                onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
+                placeholder="e.g. 60000"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">Monthly Budget</label>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                value={form.monthly_budget}
+                onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
+                placeholder="e.g. 18000"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm tabular-nums focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full py-3.5 rounded-xl bg-[#11382B] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#164837] transition"
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+            {saving ? 'Saving...' : 'Complete Setup'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
