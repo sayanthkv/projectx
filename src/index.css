@@ -82,3 +82,75 @@
 .animate-indeterminate {
   animation: indeterminateBar 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+/* Bubble Pop Navbar Animation */
+@keyframes bubblePop {
+  0% {
+    transform: translateY(0) scale(0.85);
+  }
+  55% {
+    transform: translateY(-8px) scale(1.18);
+  }
+  100% {
+    transform: translateY(-6px) scale(1.1);
+  }
+}
+
+.animate-bubble-pop {
+  animation: bubblePop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Worm Pagination Loader */
+@keyframes wormSlide {
+  0% {
+    left: 0px;
+    width: 8px;
+  }
+  20% {
+    left: 0px;
+    width: 24px;
+  }
+  40% {
+    left: 16px;
+    width: 8px;
+  }
+  60% {
+    left: 16px;
+    width: 24px;
+  }
+  80% {
+    left: 32px;
+    width: 8px;
+  }
+  90% {
+    left: 0px;
+    width: 40px;
+  }
+  100% {
+    left: 0px;
+    width: 8px;
+  }
+}
+
+.worm-pill {
+  animation: wormSlide 1.35s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* 3D Flip Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+button, a, select, input {
+  touch-action: manipulation;
+}

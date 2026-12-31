@@ -12,6 +12,7 @@ import {
   Check,
   Flame,
   Pencil,
+  RotateCw,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY, toISODate } from '../utils/format';
@@ -63,6 +64,7 @@ export default function GoalsScreen() {
   // Goal Transfer & Cancel Modal State
   const [transferModal, setTransferModal] = useState(null); // { goal, type: 'deposit'|'withdrawal' }
   const [cancelGoalModal, setCancelGoalModal] = useState(null); // goal object
+  const [flippedGoals, setFlippedGoals] = useState({});
   const [transferAmount, setTransferAmount] = useState('');
   const [transferNote, setTransferNote] = useState('');
   const [transferErr, setTransferErr] = useState('');
@@ -303,111 +305,173 @@ export default function GoalsScreen() {
             state.savings_goals.map((goal) => {
               const Icon = getGoalIcon(goal.icon);
               const metrics = getGoalMetrics(goal, state.savings_contributions);
+              const isFlipped = Boolean(flippedGoals[goal.id]);
 
               return (
-                <div
-                  key={goal.id}
-                  className="bg-white rounded-3xl p-4 border border-zinc-200/70 shadow-xs space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center shrink-0">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-slate-900">{goal.name}</h3>
-                          {goal.is_emergency_fund && (
-                            <span className="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">
-                              Emergency
-                            </span>
-                          )}
+                <div key={goal.id} className="perspective-1000">
+                  <div
+                    className={`relative transition-transform duration-500 preserve-3d ${
+                      isFlipped ? 'rotate-y-180' : ''
+                    }`}
+                  >
+                    {/* Front Face */}
+                    <div className="backface-hidden bg-white rounded-3xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <h3 className="text-sm font-bold text-slate-900">{goal.name}</h3>
+                              {goal.is_emergency_fund && (
+                                <span className="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">
+                                  Emergency
+                                </span>
+                              )}
+                            </div>
+                            {goal.description && (
+                              <p className="text-[11px] text-slate-500">{goal.description}</p>
+                            )}
+                          </div>
                         </div>
-                        {goal.description && (
-                          <p className="text-[11px] text-zinc-500">{goal.description}</p>
-                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFlippedGoals((prev) => ({ ...prev, [goal.id]: true }))
+                          }
+                          className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-600 text-[11px] font-semibold flex items-center gap-1 hover:bg-slate-100"
+                          aria-label="Open goal 3D menu"
+                        >
+                          <RotateCw className="w-3 h-3" /> Menu
+                        </button>
+                      </div>
+
+                      <div>
+                        <div className="flex items-baseline justify-between text-xs mb-1.5">
+                          <span className="font-bold tabular-nums text-slate-900">
+                            {formatCurrency(goal.current_amount, currency)}{' '}
+                            <span className="font-normal text-slate-400">
+                              / {formatCurrency(goal.target_amount, currency)}
+                            </span>
+                          </span>
+                          <span className="font-bold text-teal-700 tabular-nums">
+                            {Math.round(metrics.pct)}%
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-teal-600 rounded-full transition-all duration-500"
+                            style={{ width: `${metrics.pct}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1.5">
+                          <span>Remaining: {formatCurrency(metrics.remaining, currency)}</span>
+                          <span>
+                            {metrics.estimatedDateISO
+                              ? `Est: ${formatDateDDMMYYYY(metrics.estimatedDateISO)}`
+                              : metrics.statusLabel}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTransferErr('');
+                            setTransferModal({ goal, type: 'deposit' });
+                          }}
+                          className="py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold flex items-center justify-center gap-1.5"
+                        >
+                          <ArrowUpCircle className="w-4 h-4" /> Add Money
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTransferErr('');
+                            setTransferModal({ goal, type: 'withdrawal' });
+                          }}
+                          disabled={Number(goal.current_amount) <= 0}
+                          className="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                        >
+                          <ArrowDownCircle className="w-4 h-4" /> Withdraw
+                        </button>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingGoalId(goal.id);
-                          setGoalForm({
-                            name: goal.name,
-                            target_amount: String(goal.target_amount),
-                            target_date: goal.target_date || '',
-                            description: goal.description || '',
-                            icon: goal.icon || 'Target',
-                          });
-                          setShowGoalForm(true);
-                        }}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCancelGoalModal(goal)}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600"
-                        aria-label="Cancel goal"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-baseline justify-between text-xs mb-1.5">
-                      <span className="font-bold tabular-nums text-zinc-900">
-                        {formatCurrency(goal.current_amount, currency)}{' '}
-                        <span className="font-normal text-zinc-400">
-                          / {formatCurrency(goal.target_amount, currency)}
+                    {/* Back Face (3D Flip Action Menu) */}
+                    <div className="backface-hidden rotate-y-180 absolute inset-0 bg-white rounded-3xl p-4 border border-teal-200 shadow-sm flex flex-col justify-between">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-teal-700 truncate">
+                          {goal.name} — Actions
                         </span>
-                      </span>
-                      <span className="font-bold text-teal-700 tabular-nums">
-                        {Math.round(metrics.pct)}%
-                      </span>
-                    </div>
-                    <div className="h-2.5 w-full bg-zinc-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-emerald-600 rounded-full transition-all duration-500"
-                        style={{ width: `${metrics.pct}%` }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-zinc-500 mt-1.5">
-                      <span>Remaining: {formatCurrency(metrics.remaining, currency)}</span>
-                      <span>
-                        {metrics.estimatedDateISO
-                          ? `Est: ${formatDateDDMMYYYY(metrics.estimatedDateISO)}`
-                          : metrics.statusLabel}
-                      </span>
-                    </div>
-                  </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFlippedGoals((prev) => ({ ...prev, [goal.id]: false }))
+                          }
+                          className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold flex items-center gap-1"
+                        >
+                          <RotateCw className="w-3 h-3" /> Back
+                        </button>
+                      </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTransferErr('');
-                        setTransferModal({ goal, type: 'deposit' });
-                      }}
-                      className="py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold flex items-center justify-center gap-1.5"
-                    >
-                      <ArrowUpCircle className="w-4 h-4" /> Add Money
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTransferErr('');
-                        setTransferModal({ goal, type: 'withdrawal' });
-                      }}
-                      disabled={Number(goal.current_amount) <= 0}
-                      className="py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-                    >
-                      <ArrowDownCircle className="w-4 h-4" /> Withdraw
-                    </button>
+                      <div className="grid grid-cols-2 gap-2 my-auto">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFlippedGoals((prev) => ({ ...prev, [goal.id]: false }));
+                            setTransferErr('');
+                            setTransferModal({ goal, type: 'deposit' });
+                          }}
+                          className="py-2.5 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold flex items-center justify-center gap-1"
+                        >
+                          <ArrowUpCircle className="w-3.5 h-3.5" /> Add Money
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFlippedGoals((prev) => ({ ...prev, [goal.id]: false }));
+                            setTransferErr('');
+                            setTransferModal({ goal, type: 'withdrawal' });
+                          }}
+                          disabled={Number(goal.current_amount) <= 0}
+                          className="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-40"
+                        >
+                          <ArrowDownCircle className="w-3.5 h-3.5" /> Withdraw
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFlippedGoals((prev) => ({ ...prev, [goal.id]: false }));
+                            setEditingGoalId(goal.id);
+                            setGoalForm({
+                              name: goal.name,
+                              target_amount: String(goal.target_amount),
+                              target_date: goal.target_date || '',
+                              description: goal.description || '',
+                              icon: goal.icon || 'Target',
+                            });
+                            setShowGoalForm(true);
+                          }}
+                          className="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1"
+                        >
+                          <Pencil className="w-3.5 h-3.5" /> Edit Goal
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFlippedGoals((prev) => ({ ...prev, [goal.id]: false }));
+                            setCancelGoalModal(goal);
+                          }}
+                          className="py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold flex items-center justify-center gap-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Cancel Goal
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               );

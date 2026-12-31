@@ -9,6 +9,7 @@ import {
   TrendingUp,
   TrendingDown,
   Calendar,
+  RotateCw,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
@@ -17,6 +18,7 @@ import { generateSmartInsights } from '../utils/insights';
 
 export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
   const { state, balances, smartBudget, categoryBudgets, isHydrating } = useFinance();
+  const [heroFlipped, setHeroFlipped] = React.useState(false);
   const currency = state.profile.currency || 'INR';
 
   const recentTransactions = useMemo(
@@ -80,36 +82,107 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         </button>
       </div>
 
-      {/* Light Airy Total Account Balance & Balance After Goals Hero Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-teal-50 via-white to-emerald-50 text-slate-900 p-5 border border-teal-200/70 shadow-sm shadow-teal-900/5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-teal-700">
-            Available Balance (After Goals)
-          </span>
-          <span className="px-2.5 py-0.5 rounded-full bg-teal-100/80 text-[11px] font-bold text-teal-800">
-            {currency}
-          </span>
-        </div>
-        <p
-          className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1.5 ${
-            balances.availableBalance < 0 ? 'text-rose-600' : 'text-slate-900'
+      {/* 3D Flip Hero Balance Card */}
+      <div className="perspective-1000">
+        <div
+          className={`relative transition-transform duration-500 preserve-3d ${
+            heroFlipped ? 'rotate-y-180' : ''
           }`}
         >
-          {formatCurrency(balances.availableBalance, currency)}
-        </p>
+          {/* Front Face */}
+          <div className="backface-hidden rounded-3xl bg-gradient-to-br from-teal-50 via-white to-emerald-50 text-slate-900 p-5 border border-teal-200/70 shadow-sm shadow-teal-900/5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-teal-700">
+                Available Balance (After Goals)
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="px-2.5 py-0.5 rounded-full bg-teal-100/80 text-[11px] font-bold text-teal-800">
+                  {currency}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setHeroFlipped(true)}
+                  className="p-1.5 rounded-full bg-white/90 border border-teal-200/70 text-teal-700 hover:bg-teal-50 transition"
+                  aria-label="Flip balance card"
+                >
+                  <RotateCw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+            <p
+              className={`text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums mt-1.5 ${
+                balances.availableBalance < 0 ? 'text-rose-600' : 'text-slate-900'
+              }`}
+            >
+              {formatCurrency(balances.availableBalance, currency)}
+            </p>
 
-        <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-teal-200/60">
-          <div>
-            <p className="text-[11px] text-slate-500 font-medium">Total Account Balance</p>
-            <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
-              {formatCurrency(balances.totalAccountBalance, currency)}
-            </p>
+            <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-teal-200/60">
+              <div>
+                <p className="text-[11px] text-slate-500 font-medium">Total Account Balance</p>
+                <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
+                  {formatCurrency(balances.totalAccountBalance, currency)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-500 font-medium">Allocated to Goals</p>
+                <p className="text-sm font-bold tabular-nums text-teal-700 mt-0.5">
+                  {formatCurrency(balances.totalSaved, currency)}
+                </p>
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="text-[11px] text-slate-500 font-medium">Allocated to Goals</p>
-            <p className="text-sm font-bold tabular-nums text-teal-700 mt-0.5">
-              {formatCurrency(balances.totalSaved, currency)}
-            </p>
+
+          {/* Back Face (3D Flip Menu) */}
+          <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl bg-white text-slate-900 p-5 border border-teal-200/80 shadow-sm flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-teal-700">Net Worth & Quick Menu</span>
+              <button
+                type="button"
+                onClick={() => setHeroFlipped(false)}
+                className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold flex items-center gap-1"
+              >
+                <RotateCw className="w-3 h-3" /> Flip
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 my-1">
+              <div className="p-2 rounded-2xl bg-slate-50">
+                <p className="text-[10px] text-slate-500">Net Worth</p>
+                <p className="text-xs font-bold tabular-nums text-slate-900 mt-0.5">
+                  {formatCurrency(balances.netWorth, currency)}
+                </p>
+              </div>
+              <div className="p-2 rounded-2xl bg-emerald-50/70">
+                <p className="text-[10px] text-emerald-700">Income</p>
+                <p className="text-xs font-bold tabular-nums text-emerald-800 mt-0.5">
+                  {formatCurrency(balances.totalIncome, currency)}
+                </p>
+              </div>
+              <div className="p-2 rounded-2xl bg-rose-50/70">
+                <p className="text-[10px] text-rose-600">Expenses</p>
+                <p className="text-xs font-bold tabular-nums text-rose-700 mt-0.5">
+                  {formatCurrency(balances.totalExpenses, currency)}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('budgets')}
+                className="py-2 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold hover:bg-teal-100"
+              >
+                Edit Budgets
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('goals')}
+                className="py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700"
+              >
+                Manage Goals
+              </button>
+            </div>
           </div>
         </div>
       </div>
