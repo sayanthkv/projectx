@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, ArrowRight, Lock, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Lock, Loader2, Cloud, CloudOff } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 export default function AuthScreen() {
   const { signIn } = useFinance();
@@ -105,6 +106,18 @@ export default function AuthScreen() {
             )}
           </button>
         </form>
+
+        <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-center gap-1.5 text-[11px]">
+          {isSupabaseConfigured ? (
+            <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+              <Cloud className="w-3.5 h-3.5" /> Cloud Sync Enabled (Supabase)
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
+              <CloudOff className="w-3.5 h-3.5" /> Local Only (Supabase env vars missing)
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

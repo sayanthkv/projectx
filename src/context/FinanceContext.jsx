@@ -213,6 +213,11 @@ export function FinanceProvider({ children }) {
         supabase.from('no_spend_days').select('*').eq('user_id', uid),
       ]);
 
+      if (profRes.error) {
+        console.error('Supabase profile fetch error:', profRes.error);
+        showToast(`Sync error: ${profRes.error.message}`, 'error');
+      }
+
       setState((prev) => ({
         profile: profRes.data
           ? { ...EMPTY_USER_STATE.profile, ...profRes.data, id: uid }
