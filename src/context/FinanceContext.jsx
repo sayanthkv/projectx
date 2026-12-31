@@ -48,11 +48,15 @@ const EMPTY_USER_STATE = {
   no_spend_days: [],
 };
 
-function genId(prefix = 'id') {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+function genId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 
 export function FinanceProvider({ children }) {
@@ -247,6 +251,7 @@ export function FinanceProvider({ children }) {
       await executeSyncItem(item);
     } catch (err) {
       console.error(`Supabase sync failed for ${table} (${action}):`, err);
+      showToast(`Cloud sync pending: ${err.message || 'Check connection'}`, 'error');
       setSyncQueue((q) => {
         const next = [...q, item];
         localStorage.setItem(`pennywise_queue_${user.id}`, JSON.stringify(next));
@@ -301,9 +306,9 @@ export function FinanceProvider({ children }) {
     }
   }, [isOnline]);
 
-  // Auto-refresh from Supabase when switching back to the app on phone or laptop
+  // Auto-refresh from Supabase on focus/visibility, 20s poll, and Realtime changes
   useEffect(() => {
-    if (!user?.id || isDemoMode || !isSupabaseConfigured) return;
+    if (!user?.id || isDemoMode || !isSupabaseConfigured || !supabase) return;
     const handleRefresh = () => {
       if (document.visibilityState === 'visible' && navigator.onLine) {
         loadUserState(user.id);
@@ -311,9 +316,37 @@ export function FinanceProvider({ children }) {
     };
     window.addEventListener('focus', handleRefresh);
     document.addEventListener('visibilitychange', handleRefresh);
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        loadUserState(user.id);
+      }
+    }, 20000);
+
+    const channel = supabase
+      .channel(`sync-${user.id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'transactions', filter: `user_id=eq.${user.id}` },
+        () => loadUserState(user.id)
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'savings_goals', filter: `user_id=eq.${user.id}` },
+        () => loadUserState(user.id)
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` },
+        () => loadUserState(user.id)
+      )
+      .subscribe();
+
     return () => {
       window.removeEventListener('focus', handleRefresh);
       document.removeEventListener('visibilitychange', handleRefresh);
+      clearInterval(interval);
+      supabase.removeChannel(channel);
     };
   }, [user?.id, isDemoMode]);
 
