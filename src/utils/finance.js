@@ -24,7 +24,7 @@ export const DEFAULT_INCOME_CATEGORIES = [
 ];
 
 export const CATEGORY_COLORS = {
-  Food: '#10B981',
+  Food: '#6366F1',
   Transportation: '#0EA5E9',
   Shopping: '#8B5CF6',
   Entertainment: '#F59E0B',
@@ -34,7 +34,7 @@ export const CATEGORY_COLORS = {
   'Personal Care': '#14B8A6',
   Travel: '#6366F1',
   Other: '#64748B',
-  Savings: '#059669',
+  Savings: '#0EA5E9',
 };
 
 /**

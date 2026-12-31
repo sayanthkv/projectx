@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="18" fill="#0D9488"/>
-  <circle cx="32" cy="34" r="14" stroke="#FFFFFF" stroke-width="4.5"/>
-  <path d="M24 22L32 14L40 22" stroke="#CCFBF1" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="34" r="4" fill="#CCFBF1"/>
+  <defs>
+    <linearGradient id="skyFav" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#skyFav)"/>
+  <circle cx="32" cy="34" r="14" stroke="#E0F2FE" stroke-width="4.5"/>
+  <path d="M24 22L32 14L40 22" stroke="#FEF08A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="34" r="4" fill="#FEF08A"/>
 </svg>

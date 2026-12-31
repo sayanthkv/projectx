@@ -58,9 +58,9 @@ export default function BudgetsScreen() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Budgets & Cycle</h1>
-          <p className="text-xs text-zinc-500 flex items-center gap-1 mt-0.5">
-            <Calendar className="w-3.5 h-3.5 text-teal-700" />
+          <h1 className="text-xl font-bold text-indigo-900">Budgets & Cycle</h1>
+          <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+            <Calendar className="w-3.5 h-3.5 text-indigo-700" />
             {formatDateDDMMYYYY(smartBudget.period.startISO)} –{' '}
             {formatDateDDMMYYYY(smartBudget.period.endISO)}
           </p>
@@ -78,7 +78,7 @@ export default function BudgetsScreen() {
             );
             setEditingBudgets((v) => !v);
           }}
-          className="px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-slate-900 flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-xl bg-[#FAF9FF] border border-indigo-100 text-xs font-semibold text-indigo-900 flex items-center gap-1.5"
         >
           <Sliders className="w-3.5 h-3.5" /> Edit All
         </button>
@@ -87,13 +87,13 @@ export default function BudgetsScreen() {
       {editingBudgets && (
         <form
           onSubmit={saveBudgetsAndDates}
-          className="bg-white rounded-3xl p-4 border border-teal-200 shadow-xs space-y-3"
+          className="bg-[#FAF9FF] rounded-3xl p-4 border border-indigo-200 shadow-xs space-y-3"
         >
-          <h3 className="text-xs font-bold text-slate-900">Edit Budgets & Monthly Cycle Dates</h3>
+          <h3 className="text-xs font-bold text-indigo-900">Edit Budgets & Monthly Cycle Dates</h3>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
                 Monthly Budget ({currency})
               </label>
               <input
@@ -102,11 +102,11 @@ export default function BudgetsScreen() {
                 required
                 value={monthlyInput}
                 onChange={(e) => setMonthlyInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-bold tabular-nums"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm font-bold tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
                 Daily Budget ({currency})
               </label>
               <input
@@ -115,21 +115,21 @@ export default function BudgetsScreen() {
                 required
                 value={dailyInput}
                 onChange={(e) => setDailyInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-bold tabular-nums"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm font-bold tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-500 mb-1.5">
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">
               Monthly Cycle Dates
             </label>
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 rounded-xl mb-2.5">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-indigo-50/80 rounded-xl mb-2.5">
               <button
                 type="button"
                 onClick={() => setCycleMode('recurring')}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition ${
-                  cycleMode === 'recurring' ? 'bg-white text-slate-900 shadow-2xs' : 'text-zinc-500'
+                  cycleMode === 'recurring' ? 'bg-[#FAF9FF] text-indigo-900 shadow-2xs' : 'text-slate-500'
                 }`}
               >
                 Recurring Day (e.g. 14th)
@@ -138,7 +138,7 @@ export default function BudgetsScreen() {
                 type="button"
                 onClick={() => setCycleMode('custom')}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition ${
-                  cycleMode === 'custom' ? 'bg-white text-slate-900 shadow-2xs' : 'text-zinc-500'
+                  cycleMode === 'custom' ? 'bg-[#FAF9FF] text-indigo-900 shadow-2xs' : 'text-slate-500'
                 }`}
               >
                 Custom Start & End
@@ -161,14 +161,14 @@ export default function BudgetsScreen() {
           <div className="flex gap-2">
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold"
+              className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold"
             >
               Save Changes
             </button>
             <button
               type="button"
               onClick={() => setEditingBudgets(false)}
-              className="px-4 py-2.5 rounded-xl bg-zinc-100 text-zinc-600 text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl bg-indigo-50/80 text-slate-600 text-xs font-semibold"
             >
               Cancel
             </button>
@@ -177,33 +177,33 @@ export default function BudgetsScreen() {
       )}
 
       {/* Daily & Monthly Budget Card */}
-      <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-4">
+      <div className="bg-[#FAF9FF] rounded-3xl p-4.5 border border-indigo-100/70 shadow-xs space-y-4">
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-bold text-slate-900">Daily Budget</h2>
-            <span className="text-[11px] font-medium text-zinc-500">
+            <h2 className="text-sm font-bold text-indigo-900">Daily Budget</h2>
+            <span className="text-[11px] font-medium text-slate-500">
               Independent target (no hard limit)
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
-              <p className="text-[10px] text-zinc-500">Daily Target</p>
-              <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
+            <div className="p-2.5 rounded-2xl bg-[#F0F4FF]">
+              <p className="text-[10px] text-slate-500">Daily Target</p>
+              <p className="text-sm font-bold tabular-nums text-indigo-900 mt-0.5">
                 {formatCurrency(smartBudget.todayDailyBudget, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
-              <p className="text-[10px] text-zinc-500">Daily Spent</p>
-              <p className="text-sm font-bold tabular-nums text-zinc-800 mt-0.5">
+            <div className="p-2.5 rounded-2xl bg-[#F0F4FF]">
+              <p className="text-[10px] text-slate-500">Daily Spent</p>
+              <p className="text-sm font-bold tabular-nums text-indigo-800 mt-0.5">
                 {formatCurrency(smartBudget.spentToday, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
-              <p className="text-[10px] text-zinc-500">Daily Left</p>
+            <div className="p-2.5 rounded-2xl bg-[#F0F4FF]">
+              <p className="text-[10px] text-slate-500">Daily Left</p>
               <p
                 className={`text-sm font-bold tabular-nums mt-0.5 ${
-                  smartBudget.todayRemaining >= 0 ? 'text-teal-700' : 'text-rose-600'
+                  smartBudget.todayRemaining >= 0 ? 'text-indigo-700' : 'text-rose-600'
                 }`}
               >
                 {formatCurrency(smartBudget.todayRemaining, currency)}
@@ -212,32 +212,32 @@ export default function BudgetsScreen() {
           </div>
         </div>
 
-        <div className="border-t border-zinc-100 pt-3">
+        <div className="border-t border-indigo-100/70 pt-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-bold text-slate-900">Monthly Budget</h2>
-            <span className="text-[11px] font-semibold text-zinc-500">
+            <h2 className="text-sm font-bold text-indigo-900">Monthly Budget</h2>
+            <span className="text-[11px] font-semibold text-slate-500">
               {smartBudget.period.remainingDays} of {smartBudget.period.totalDays} days left
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
-              <p className="text-[10px] text-zinc-500">Monthly Limit</p>
-              <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
+            <div className="p-2.5 rounded-2xl bg-[#F0F4FF]">
+              <p className="text-[10px] text-slate-500">Monthly Limit</p>
+              <p className="text-sm font-bold tabular-nums text-indigo-900 mt-0.5">
                 {formatCurrency(smartBudget.monthlyBudget, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
-              <p className="text-[10px] text-zinc-500">Monthly Spent</p>
-              <p className="text-sm font-bold tabular-nums text-zinc-800 mt-0.5">
+            <div className="p-2.5 rounded-2xl bg-[#F0F4FF]">
+              <p className="text-[10px] text-slate-500">Monthly Spent</p>
+              <p className="text-sm font-bold tabular-nums text-indigo-800 mt-0.5">
                 {formatCurrency(smartBudget.monthlySpent, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
-              <p className="text-[10px] text-zinc-500">Monthly Left</p>
+            <div className="p-2.5 rounded-2xl bg-[#F0F4FF]">
+              <p className="text-[10px] text-slate-500">Monthly Left</p>
               <p
                 className={`text-sm font-bold tabular-nums mt-0.5 ${
-                  smartBudget.monthlyRemaining >= 0 ? 'text-teal-700' : 'text-rose-600'
+                  smartBudget.monthlyRemaining >= 0 ? 'text-indigo-700' : 'text-rose-600'
                 }`}
               >
                 {formatCurrency(smartBudget.monthlyRemaining, currency)}
@@ -248,28 +248,28 @@ export default function BudgetsScreen() {
       </div>
 
       {/* Category Budgets */}
-      <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-3">
+      <div className="bg-[#FAF9FF] rounded-3xl p-4.5 border border-indigo-100/70 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Category Budgets</h2>
-            <p className="text-[11px] text-zinc-500">Tap edit or add category limits</p>
+            <h2 className="text-sm font-bold text-indigo-900">Category Budgets</h2>
+            <p className="text-[11px] text-slate-500">Tap edit or add category limits</p>
           </div>
           <button
             type="button"
             onClick={() => setShowAddCat((v) => !v)}
-            className="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 text-xs font-semibold flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" /> Add / Edit
           </button>
         </div>
 
         {showAddCat && (
-          <form onSubmit={handleAddCatBudget} className="p-3 rounded-2xl bg-zinc-50 space-y-2.5">
+          <form onSubmit={handleAddCatBudget} className="p-3 rounded-2xl bg-[#F4F6FF] space-y-2.5">
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={catName}
                 onChange={(e) => setCatName(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-medium"
+                className="px-3 py-2 rounded-xl bg-[#FAF9FF] border border-indigo-100 text-xs font-medium"
               >
                 {allExpenseCategories.map((c) => (
                   <option key={c} value={c}>
@@ -284,12 +284,12 @@ export default function BudgetsScreen() {
                 value={catLimit}
                 onChange={(e) => setCatLimit(e.target.value)}
                 placeholder="Monthly limit"
-                className="px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-bold tabular-nums"
+                className="px-3 py-2 rounded-xl bg-[#FAF9FF] border border-indigo-100 text-xs font-bold tabular-nums"
               />
             </div>
             <button
               type="submit"
-              className="w-full py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold"
+              className="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold"
             >
               Save Category Budget
             </button>
@@ -297,7 +297,7 @@ export default function BudgetsScreen() {
         )}
 
         {categoryBudgets.length === 0 ? (
-          <p className="text-xs text-zinc-400 text-center py-5">
+          <p className="text-xs text-slate-400 text-center py-5">
             No category budgets yet. Add one to track Food, Transport, or Shopping limits.
           </p>
         ) : (
@@ -305,10 +305,10 @@ export default function BudgetsScreen() {
             {categoryBudgets.map((cb) => {
               const barWidth = Math.min(100, Math.max(0, cb.pct));
               return (
-                <div key={cb.id} className="p-3 rounded-2xl bg-[#F8FAFC] border border-zinc-100">
+                <div key={cb.id} className="p-3 rounded-2xl bg-[#F0F4FF] border border-indigo-100/70">
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-zinc-900">{cb.category}</span>
+                      <span className="text-xs font-bold text-indigo-900">{cb.category}</span>
                       {cb.status === 'exceeded' && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">
                           <AlertTriangle className="w-3 h-3" /> Exceeded
@@ -325,7 +325,7 @@ export default function BudgetsScreen() {
                         </span>
                       )}
                       {cb.status === 'healthy' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">
                           <CheckCircle2 className="w-3 h-3" /> On track
                         </span>
                       )}
@@ -338,7 +338,7 @@ export default function BudgetsScreen() {
                           setCatLimit(String(cb.monthly_limit));
                           setShowAddCat(true);
                         }}
-                        className="text-zinc-400 hover:text-slate-900 p-1"
+                        className="text-slate-400 hover:text-indigo-900 p-1"
                         aria-label={`Edit ${cb.category} budget`}
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -346,7 +346,7 @@ export default function BudgetsScreen() {
                       <button
                         type="button"
                         onClick={() => deleteBudgetCategory(cb.id)}
-                        className="text-zinc-400 hover:text-rose-600 p-1"
+                        className="text-slate-400 hover:text-rose-600 p-1"
                         aria-label={`Remove ${cb.category} budget`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -354,7 +354,7 @@ export default function BudgetsScreen() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-zinc-600 mb-1.5 tabular-nums">
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 mb-1.5 tabular-nums">
                     <span>
                       {formatCurrency(cb.spent, currency)} spent of{' '}
                       {formatCurrency(cb.monthly_limit, currency)}
@@ -371,7 +371,7 @@ export default function BudgetsScreen() {
                             ? 'bg-amber-500'
                             : cb.status === 'warning_75'
                               ? 'bg-yellow-500'
-                              : 'bg-emerald-600'
+                              : 'bg-sky-600'
                       }`}
                       style={{ width: `${barWidth}%` }}
                     />

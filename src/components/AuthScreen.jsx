@@ -25,45 +25,45 @@ export default function AuthScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
+    <div className="min-h-screen bg-[#F0F4FF] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
       <div className="mb-8 text-center">
         <img
           src="/icon.svg"
           alt="Project X"
-          className="inline-block w-14 h-14 rounded-2xl shadow-lg shadow-emerald-950/15 mb-4"
+          className="inline-block w-14 h-14 rounded-2xl shadow-lg shadow-sky-950/15 mb-4"
         />
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Project X</h1>
-        <p className="text-sm text-zinc-500 mt-1.5">
+        <h1 className="text-3xl font-extrabold tracking-tight text-indigo-900">Project X</h1>
+        <p className="text-sm text-slate-500 mt-1.5">
           Personal finance, custom monthly cycles & savings.
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/70">
+      <div className="bg-[#FAF9FF] rounded-3xl p-6 shadow-sm border border-indigo-100/70">
         <div className="flex items-center gap-2 mb-5">
-          <div className="w-8 h-8 rounded-xl bg-teal-50 text-slate-900 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-900 flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">Private Access</h2>
-            <p className="text-[11px] text-zinc-500">Sign in with your personal credentials.</p>
+            <h2 className="text-base font-bold text-indigo-900">Private Access</h2>
+            <p className="text-[11px] text-slate-500">Sign in with your personal credentials.</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-zinc-600 mb-1.5">Email Address</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">Email Address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              className="w-full px-4 py-3 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-600"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-zinc-600 mb-1.5">Password</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -71,12 +71,12 @@ export default function AuthScreen() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 pr-11 rounded-xl bg-zinc-50 border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+                className="w-full px-4 py-3 pr-11 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-600"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -93,7 +93,7 @@ export default function AuthScreen() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -107,9 +107,9 @@ export default function AuthScreen() {
           </button>
         </form>
 
-        <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-center gap-1.5 text-[11px]">
+        <div className="mt-4 pt-3 border-t border-indigo-100/70 flex items-center justify-center gap-1.5 text-[11px]">
           {isSupabaseConfigured ? (
-            <span className="inline-flex items-center gap-1 text-teal-700 font-medium">
+            <span className="inline-flex items-center gap-1 text-indigo-700 font-medium">
               <Cloud className="w-3.5 h-3.5" /> Cloud Sync Enabled (Supabase)
             </span>
           ) : (

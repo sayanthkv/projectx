@@ -86,15 +86,15 @@ export default function ProfileScreen({ onNavigate }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Profile & Settings</h1>
-          <p className="text-xs text-zinc-500">
+          <h1 className="text-xl font-bold text-indigo-900">Profile & Settings</h1>
+          <p className="text-xs text-slate-500">
             {user?.email || 'Personal Account'}
           </p>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('analytics')}
-          className="px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-slate-900 flex items-center gap-1"
+          className="px-3 py-1.5 rounded-xl bg-[#FAF9FF] border border-indigo-100 text-xs font-semibold text-indigo-900 flex items-center gap-1"
         >
           <BarChart3 className="w-3.5 h-3.5" /> Reports
         </button>
@@ -103,29 +103,29 @@ export default function ProfileScreen({ onNavigate }) {
       {/* Financial Profile Settings */}
       <form
         onSubmit={handleSaveSettings}
-        className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-3"
+        className="bg-[#FAF9FF] rounded-3xl p-4.5 border border-indigo-100/70 shadow-xs space-y-3"
       >
-        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-          <User className="w-4 h-4 text-emerald-600" /> Financial Settings
+        <h2 className="text-sm font-bold text-indigo-900 flex items-center gap-1.5">
+          <User className="w-4 h-4 text-sky-600" /> Financial Settings
         </h2>
 
         <div>
-          <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Display Name</label>
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Display Name</label>
           <input
             type="text"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full px-3.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-medium"
+            className="w-full px-3.5 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs font-medium"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Currency</label>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Currency</label>
             <select
               value={form.currency}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs"
             >
               {Object.entries(CURRENCY_CONFIG).map(([code, cfg]) => (
                 <option key={code} value={code}>
@@ -135,7 +135,7 @@ export default function ProfileScreen({ onNavigate }) {
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
               Cycle Start Day (1–31)
             </label>
             <input
@@ -144,14 +144,14 @@ export default function ProfileScreen({ onNavigate }) {
               max={31}
               value={form.budget_start_day}
               onChange={(e) => setForm({ ...form, budget_start_day: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs tabular-nums"
+              className="w-full px-3 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs tabular-nums"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
+            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
               Opening Balance
             </label>
             <input
@@ -159,11 +159,11 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.opening_balance}
               onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
+              className="w-full px-2.5 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs font-bold tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
+            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
               Monthly Income
             </label>
             <input
@@ -171,11 +171,11 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.monthly_income}
               onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
+              className="w-full px-2.5 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs font-bold tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
+            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
               Monthly Budget
             </label>
             <input
@@ -183,11 +183,11 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.monthly_budget}
               onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
+              className="w-full px-2.5 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs font-bold tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
+            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
               Daily Budget
             </label>
             <input
@@ -195,23 +195,23 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.daily_budget}
               onChange={(e) => setForm({ ...form, daily_budget: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold tabular-nums"
+              className="w-full px-2.5 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs font-bold tabular-nums"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          className="w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+          className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
         >
-          <CheckCircle2 className="w-4 h-4 text-teal-100" /> Save Settings
+          <CheckCircle2 className="w-4 h-4 text-indigo-100" /> Save Settings
         </button>
       </form>
 
       {/* Notification Preferences */}
-      <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-2.5">
-        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mb-1">
-          <Bell className="w-4 h-4 text-emerald-600" /> Notifications & Reminders
+      <div className="bg-[#FAF9FF] rounded-3xl p-4.5 border border-indigo-100/70 shadow-xs space-y-2.5">
+        <h2 className="text-sm font-bold text-indigo-900 flex items-center gap-1.5 mb-1">
+          <Bell className="w-4 h-4 text-sky-600" /> Notifications & Reminders
         </h2>
         {[
           { key: 'dailyBudget', label: 'Daily budget updates' },
@@ -221,17 +221,17 @@ export default function ProfileScreen({ onNavigate }) {
           { key: 'goalMilestones', label: 'Savings goal milestones' },
         ].map((item) => (
           <div key={item.key} className="flex items-center justify-between py-1">
-            <span className="text-xs text-zinc-700 font-medium">{item.label}</span>
+            <span className="text-xs text-slate-600 font-medium">{item.label}</span>
             <button
               type="button"
               onClick={() => togglePref(item.key)}
               className={`w-10 h-5.5 rounded-full transition p-0.5 ${
-                prefs[item.key] ? 'bg-emerald-600' : 'bg-zinc-200'
+                prefs[item.key] ? 'bg-sky-600' : 'bg-zinc-200'
               }`}
               aria-label={`Toggle ${item.label}`}
             >
               <div
-                className={`w-4.5 h-4.5 rounded-full bg-white shadow-xs transition-transform ${
+                className={`w-4.5 h-4.5 rounded-full bg-[#FAF9FF] shadow-xs transition-transform ${
                   prefs[item.key] ? 'translate-x-4.5' : 'translate-x-0'
                 }`}
               />
@@ -241,13 +241,13 @@ export default function ProfileScreen({ onNavigate }) {
       </div>
 
       {/* PWA & Offline Sync */}
-      <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-2.5">
-        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-          <Smartphone className="w-4 h-4 text-emerald-600" /> Android App & Sync
+      <div className="bg-[#FAF9FF] rounded-3xl p-4.5 border border-indigo-100/70 shadow-xs space-y-2.5">
+        <h2 className="text-sm font-bold text-indigo-900 flex items-center gap-1.5">
+          <Smartphone className="w-4 h-4 text-sky-600" /> Android App & Sync
         </h2>
-        <div className="flex items-center justify-between text-xs text-zinc-600">
+        <div className="flex items-center justify-between text-xs text-slate-600">
           <span>Connection Status</span>
-          <span className={`font-bold ${isOnline ? 'text-teal-700' : 'text-amber-700'}`}>
+          <span className={`font-bold ${isOnline ? 'text-indigo-700' : 'text-amber-700'}`}>
             {isOnline ? 'Online' : 'Offline Mode'}
           </span>
         </div>
@@ -255,7 +255,7 @@ export default function ProfileScreen({ onNavigate }) {
           <button
             type="button"
             onClick={syncNow}
-            className="w-full py-2 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold flex items-center justify-center gap-1.5"
+            className="w-full py-2 rounded-xl bg-indigo-50 text-indigo-800 text-xs font-semibold flex items-center justify-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             {pendingSyncCount > 0
@@ -266,7 +266,7 @@ export default function ProfileScreen({ onNavigate }) {
         <button
           type="button"
           onClick={handleInstallPWA}
-          className="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold"
+          className="w-full py-2.5 rounded-xl bg-indigo-50/80 hover:bg-zinc-200 text-indigo-800 text-xs font-semibold"
         >
           Install Project X on Home Screen
         </button>
@@ -278,7 +278,7 @@ export default function ProfileScreen({ onNavigate }) {
           <button
             type="button"
             onClick={() => setConfirmClear(true)}
-            className="w-full py-3 rounded-2xl bg-white border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-2xl bg-[#FAF9FF] border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2"
           >
             <RotateCcw className="w-4 h-4" /> Delete All Data & Start Fresh
           </button>
@@ -301,7 +301,7 @@ export default function ProfileScreen({ onNavigate }) {
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="py-2 rounded-xl bg-white border border-zinc-200 text-zinc-700 text-xs font-semibold"
+                className="py-2 rounded-xl bg-[#FAF9FF] border border-indigo-100 text-slate-600 text-xs font-semibold"
               >
                 Cancel
               </button>
