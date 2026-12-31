@@ -69,7 +69,7 @@ export default function TransactionsScreen({ onEditTx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-[#11382B]">Transactions</h1>
+        <h1 className="text-xl font-bold text-slate-900">Transactions</h1>
         <p className="text-xs text-zinc-500">Search, filter, and manage every record.</p>
       </div>
 
@@ -99,7 +99,7 @@ export default function TransactionsScreen({ onEditTx }) {
             onClick={() => setTypeFilter(pill.id)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${
               typeFilter === pill.id
-                ? 'bg-[#11382B] text-white'
+                ? 'bg-teal-600 text-white'
                 : 'bg-white border border-zinc-200 text-zinc-600'
             }`}
           >
@@ -140,8 +140,8 @@ export default function TransactionsScreen({ onEditTx }) {
 
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-100">
-          <p className="text-[11px] text-emerald-800 font-medium">Filtered Income</p>
+        <div className="p-3 rounded-2xl bg-teal-50/80 border border-emerald-100">
+          <p className="text-[11px] text-teal-800 font-medium">Filtered Income</p>
           <p className="text-sm font-bold tabular-nums text-emerald-900 mt-0.5">
             +{formatCurrency(summary.inflow, currency)}
           </p>
@@ -177,7 +177,7 @@ export default function TransactionsScreen({ onEditTx }) {
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       tx.type === 'income'
-                        ? 'bg-emerald-50 text-emerald-700'
+                        ? 'bg-teal-50 text-teal-700'
                         : isTransfer
                           ? 'bg-teal-50 text-teal-800'
                           : 'bg-zinc-100 text-zinc-700'
@@ -201,7 +201,7 @@ export default function TransactionsScreen({ onEditTx }) {
                     <p
                       className={`text-xs font-bold tabular-nums ${
                         tx.type === 'income'
-                          ? 'text-emerald-700'
+                          ? 'text-teal-700'
                           : isTransfer
                             ? 'text-teal-700'
                             : 'text-zinc-900'
@@ -215,7 +215,7 @@ export default function TransactionsScreen({ onEditTx }) {
                   <button
                     type="button"
                     onClick={() => onEditTx(tx)}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-[#11382B] hover:bg-zinc-100"
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-slate-900 hover:bg-zinc-100"
                     aria-label="Edit transaction"
                   >
                     <Pencil className="w-3.5 h-3.5" />

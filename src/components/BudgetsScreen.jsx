@@ -58,9 +58,9 @@ export default function BudgetsScreen() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#11382B]">Budgets & Cycle</h1>
+          <h1 className="text-xl font-bold text-slate-900">Budgets & Cycle</h1>
           <p className="text-xs text-zinc-500 flex items-center gap-1 mt-0.5">
-            <Calendar className="w-3.5 h-3.5 text-emerald-700" />
+            <Calendar className="w-3.5 h-3.5 text-teal-700" />
             {formatDateDDMMYYYY(smartBudget.period.startISO)} –{' '}
             {formatDateDDMMYYYY(smartBudget.period.endISO)}
           </p>
@@ -78,7 +78,7 @@ export default function BudgetsScreen() {
             );
             setEditingBudgets((v) => !v);
           }}
-          className="px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-[#11382B] flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-slate-900 flex items-center gap-1.5"
         >
           <Sliders className="w-3.5 h-3.5" /> Edit All
         </button>
@@ -87,9 +87,9 @@ export default function BudgetsScreen() {
       {editingBudgets && (
         <form
           onSubmit={saveBudgetsAndDates}
-          className="bg-white rounded-3xl p-4 border border-emerald-200 shadow-xs space-y-3"
+          className="bg-white rounded-3xl p-4 border border-teal-200 shadow-xs space-y-3"
         >
-          <h3 className="text-xs font-bold text-[#11382B]">Edit Budgets & Monthly Cycle Dates</h3>
+          <h3 className="text-xs font-bold text-slate-900">Edit Budgets & Monthly Cycle Dates</h3>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -129,7 +129,7 @@ export default function BudgetsScreen() {
                 type="button"
                 onClick={() => setCycleMode('recurring')}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition ${
-                  cycleMode === 'recurring' ? 'bg-white text-[#11382B] shadow-2xs' : 'text-zinc-500'
+                  cycleMode === 'recurring' ? 'bg-white text-slate-900 shadow-2xs' : 'text-zinc-500'
                 }`}
               >
                 Recurring Day (e.g. 14th)
@@ -138,7 +138,7 @@ export default function BudgetsScreen() {
                 type="button"
                 onClick={() => setCycleMode('custom')}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition ${
-                  cycleMode === 'custom' ? 'bg-white text-[#11382B] shadow-2xs' : 'text-zinc-500'
+                  cycleMode === 'custom' ? 'bg-white text-slate-900 shadow-2xs' : 'text-zinc-500'
                 }`}
               >
                 Custom Start & End
@@ -161,7 +161,7 @@ export default function BudgetsScreen() {
           <div className="flex gap-2">
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+              className="flex-1 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold"
             >
               Save Changes
             </button>
@@ -180,30 +180,30 @@ export default function BudgetsScreen() {
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-4">
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-bold text-[#11382B]">Daily Budget</h2>
+            <h2 className="text-sm font-bold text-slate-900">Daily Budget</h2>
             <span className="text-[11px] font-medium text-zinc-500">
               Independent target (no hard limit)
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
+            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
               <p className="text-[10px] text-zinc-500">Daily Target</p>
-              <p className="text-sm font-bold tabular-nums text-[#11382B] mt-0.5">
+              <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
                 {formatCurrency(smartBudget.todayDailyBudget, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
+            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
               <p className="text-[10px] text-zinc-500">Daily Spent</p>
               <p className="text-sm font-bold tabular-nums text-zinc-800 mt-0.5">
                 {formatCurrency(smartBudget.spentToday, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
+            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
               <p className="text-[10px] text-zinc-500">Daily Left</p>
               <p
                 className={`text-sm font-bold tabular-nums mt-0.5 ${
-                  smartBudget.todayRemaining >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                  smartBudget.todayRemaining >= 0 ? 'text-teal-700' : 'text-rose-600'
                 }`}
               >
                 {formatCurrency(smartBudget.todayRemaining, currency)}
@@ -214,30 +214,30 @@ export default function BudgetsScreen() {
 
         <div className="border-t border-zinc-100 pt-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-bold text-[#11382B]">Monthly Budget</h2>
+            <h2 className="text-sm font-bold text-slate-900">Monthly Budget</h2>
             <span className="text-[11px] font-semibold text-zinc-500">
               {smartBudget.period.remainingDays} of {smartBudget.period.totalDays} days left
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
+            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
               <p className="text-[10px] text-zinc-500">Monthly Limit</p>
-              <p className="text-sm font-bold tabular-nums text-[#11382B] mt-0.5">
+              <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
                 {formatCurrency(smartBudget.monthlyBudget, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
+            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
               <p className="text-[10px] text-zinc-500">Monthly Spent</p>
               <p className="text-sm font-bold tabular-nums text-zinc-800 mt-0.5">
                 {formatCurrency(smartBudget.monthlySpent, currency)}
               </p>
             </div>
-            <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
+            <div className="p-2.5 rounded-2xl bg-[#F8FAFC]">
               <p className="text-[10px] text-zinc-500">Monthly Left</p>
               <p
                 className={`text-sm font-bold tabular-nums mt-0.5 ${
-                  smartBudget.monthlyRemaining >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                  smartBudget.monthlyRemaining >= 0 ? 'text-teal-700' : 'text-rose-600'
                 }`}
               >
                 {formatCurrency(smartBudget.monthlyRemaining, currency)}
@@ -251,13 +251,13 @@ export default function BudgetsScreen() {
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#11382B]">Category Budgets</h2>
+            <h2 className="text-sm font-bold text-slate-900">Category Budgets</h2>
             <p className="text-[11px] text-zinc-500">Tap edit or add category limits</p>
           </div>
           <button
             type="button"
             onClick={() => setShowAddCat((v) => !v)}
-            className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" /> Add / Edit
           </button>
@@ -289,7 +289,7 @@ export default function BudgetsScreen() {
             </div>
             <button
               type="submit"
-              className="w-full py-2 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+              className="w-full py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold"
             >
               Save Category Budget
             </button>
@@ -305,7 +305,7 @@ export default function BudgetsScreen() {
             {categoryBudgets.map((cb) => {
               const barWidth = Math.min(100, Math.max(0, cb.pct));
               return (
-                <div key={cb.id} className="p-3 rounded-2xl bg-[#FAFBF9] border border-zinc-100">
+                <div key={cb.id} className="p-3 rounded-2xl bg-[#F8FAFC] border border-zinc-100">
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-zinc-900">{cb.category}</span>
@@ -325,7 +325,7 @@ export default function BudgetsScreen() {
                         </span>
                       )}
                       {cb.status === 'healthy' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-semibold">
                           <CheckCircle2 className="w-3 h-3" /> On track
                         </span>
                       )}
@@ -338,7 +338,7 @@ export default function BudgetsScreen() {
                           setCatLimit(String(cb.monthly_limit));
                           setShowAddCat(true);
                         }}
-                        className="text-zinc-400 hover:text-[#11382B] p-1"
+                        className="text-zinc-400 hover:text-slate-900 p-1"
                         aria-label={`Edit ${cb.category} budget`}
                       >
                         <Pencil className="w-3.5 h-3.5" />

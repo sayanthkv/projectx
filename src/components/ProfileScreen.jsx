@@ -86,7 +86,7 @@ export default function ProfileScreen({ onNavigate }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#11382B]">Profile & Settings</h1>
+          <h1 className="text-xl font-bold text-slate-900">Profile & Settings</h1>
           <p className="text-xs text-zinc-500">
             {user?.email || 'Personal Account'}
           </p>
@@ -94,7 +94,7 @@ export default function ProfileScreen({ onNavigate }) {
         <button
           type="button"
           onClick={() => onNavigate('analytics')}
-          className="px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-[#11382B] flex items-center gap-1"
+          className="px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-slate-900 flex items-center gap-1"
         >
           <BarChart3 className="w-3.5 h-3.5" /> Reports
         </button>
@@ -105,7 +105,7 @@ export default function ProfileScreen({ onNavigate }) {
         onSubmit={handleSaveSettings}
         className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-3"
       >
-        <h2 className="text-sm font-bold text-[#11382B] flex items-center gap-1.5">
+        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <User className="w-4 h-4 text-emerald-600" /> Financial Settings
         </h2>
 
@@ -202,15 +202,15 @@ export default function ProfileScreen({ onNavigate }) {
 
         <button
           type="submit"
-          className="w-full py-2.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+          className="w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-300" /> Save Settings
+          <CheckCircle2 className="w-4 h-4 text-teal-100" /> Save Settings
         </button>
       </form>
 
       {/* Notification Preferences */}
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-2.5">
-        <h2 className="text-sm font-bold text-[#11382B] flex items-center gap-1.5 mb-1">
+        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mb-1">
           <Bell className="w-4 h-4 text-emerald-600" /> Notifications & Reminders
         </h2>
         {[
@@ -242,12 +242,12 @@ export default function ProfileScreen({ onNavigate }) {
 
       {/* PWA & Offline Sync */}
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs space-y-2.5">
-        <h2 className="text-sm font-bold text-[#11382B] flex items-center gap-1.5">
+        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <Smartphone className="w-4 h-4 text-emerald-600" /> Android App & Sync
         </h2>
         <div className="flex items-center justify-between text-xs text-zinc-600">
           <span>Connection Status</span>
-          <span className={`font-bold ${isOnline ? 'text-emerald-700' : 'text-amber-700'}`}>
+          <span className={`font-bold ${isOnline ? 'text-teal-700' : 'text-amber-700'}`}>
             {isOnline ? 'Online' : 'Offline Mode'}
           </span>
         </div>
@@ -255,7 +255,7 @@ export default function ProfileScreen({ onNavigate }) {
           <button
             type="button"
             onClick={syncNow}
-            className="w-full py-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5"
+            className="w-full py-2 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold flex items-center justify-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             {pendingSyncCount > 0

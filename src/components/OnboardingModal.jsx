@@ -46,11 +46,11 @@ export default function OnboardingModal() {
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center gap-2.5 mb-2">
-          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#11382B]">Set up your finances</h2>
+            <h2 className="text-lg font-bold text-slate-900">Set up your finances</h2>
             <p className="text-xs text-zinc-500">You can change these anytime in Profile.</p>
           </div>
         </div>
@@ -90,14 +90,14 @@ export default function OnboardingModal() {
               <button
                 type="button"
                 onClick={() => setShowCalendar((v) => !v)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-semibold text-[#11382B] flex items-center justify-between hover:bg-zinc-100"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-semibold text-slate-900 flex items-center justify-between hover:bg-zinc-100"
               >
                 <span>
                   {form.cycle_mode === 'custom'
                     ? 'Custom Range'
                     : `Day ${form.budget_start_day}`}
                 </span>
-                <Calendar className="w-4 h-4 text-emerald-700" />
+                <Calendar className="w-4 h-4 text-teal-700" />
               </button>
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function OnboardingModal() {
                   onClick={() => setForm({ ...form, cycle_mode: 'recurring' })}
                   className={`py-1.5 text-xs font-semibold rounded-lg transition ${
                     form.cycle_mode === 'recurring'
-                      ? 'bg-white text-[#11382B] shadow-2xs'
+                      ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-zinc-500'
                   }`}
                 >
@@ -121,7 +121,7 @@ export default function OnboardingModal() {
                   onClick={() => setForm({ ...form, cycle_mode: 'custom' })}
                   className={`py-1.5 text-xs font-semibold rounded-lg transition ${
                     form.cycle_mode === 'custom'
-                      ? 'bg-white text-[#11382B] shadow-2xs'
+                      ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-zinc-500'
                   }`}
                 >
@@ -200,9 +200,9 @@ export default function OnboardingModal() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3.5 rounded-xl bg-[#11382B] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#164837] transition"
+            className="w-full py-3.5 rounded-xl bg-teal-600 text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-teal-700 transition"
           >
-            <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+            <CheckCircle2 className="w-4 h-4 text-teal-100" />
             {saving ? 'Saving...' : 'Complete Setup'}
           </button>
         </form>

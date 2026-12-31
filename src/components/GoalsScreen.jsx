@@ -165,7 +165,7 @@ export default function GoalsScreen() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-[#11382B]">Savings & Wealth</h1>
+        <h1 className="text-xl font-bold text-slate-900">Savings & Wealth</h1>
         <p className="text-xs text-zinc-500">
           Goals, emergency reserve, wishlist, no-spend & bills.
         </p>
@@ -180,7 +180,7 @@ export default function GoalsScreen() {
             onClick={() => setSubTab(t.id)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${
               subTab === t.id
-                ? 'bg-[#11382B] text-white'
+                ? 'bg-teal-600 text-white'
                 : 'bg-white border border-zinc-200 text-zinc-600'
             }`}
           >
@@ -209,7 +209,7 @@ export default function GoalsScreen() {
                 });
                 setShowGoalForm((v) => !v);
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> New Goal
             </button>
@@ -218,9 +218,9 @@ export default function GoalsScreen() {
           {showGoalForm && (
             <form
               onSubmit={handleSaveGoal}
-              className="bg-white rounded-3xl p-4 border border-emerald-200 shadow-xs space-y-3"
+              className="bg-white rounded-3xl p-4 border border-teal-200 shadow-xs space-y-3"
             >
-              <h3 className="text-xs font-bold text-[#11382B]">
+              <h3 className="text-xs font-bold text-slate-900">
                 {editingGoalId ? 'Edit Savings Goal' : 'Create Savings Goal'}
               </h3>
               <input
@@ -265,7 +265,7 @@ export default function GoalsScreen() {
                       onClick={() => setGoalForm({ ...goalForm, icon: iconName })}
                       className={`p-2 rounded-xl border ${
                         goalForm.icon === iconName
-                          ? 'bg-[#11382B] text-white border-[#11382B]'
+                          ? 'bg-teal-600 text-white border-teal-600'
                           : 'bg-zinc-50 text-zinc-600 border-zinc-200'
                       }`}
                     >
@@ -277,7 +277,7 @@ export default function GoalsScreen() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                  className="flex-1 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold"
                 >
                   {editingGoalId ? 'Update Goal' : 'Create Goal'}
                 </button>
@@ -311,14 +311,14 @@ export default function GoalsScreen() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-[#11382B]">{goal.name}</h3>
+                          <h3 className="text-sm font-bold text-slate-900">{goal.name}</h3>
                           {goal.is_emergency_fund && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">
                               Emergency
                             </span>
                           )}
@@ -366,7 +366,7 @@ export default function GoalsScreen() {
                           / {formatCurrency(goal.target_amount, currency)}
                         </span>
                       </span>
-                      <span className="font-bold text-emerald-700 tabular-nums">
+                      <span className="font-bold text-teal-700 tabular-nums">
                         {Math.round(metrics.pct)}%
                       </span>
                     </div>
@@ -393,7 +393,7 @@ export default function GoalsScreen() {
                         setTransferErr('');
                         setTransferModal({ goal, type: 'deposit' });
                       }}
-                      className="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5"
+                      className="py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold flex items-center justify-center gap-1.5"
                     >
                       <ArrowUpCircle className="w-4 h-4" /> Add Money
                     </button>
@@ -420,20 +420,20 @@ export default function GoalsScreen() {
       {subTab === 'emergency' && (
         <div className="bg-white rounded-3xl p-5 border border-zinc-200/70 shadow-xs space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#11382B] text-emerald-300 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-teal-600 text-teal-100 flex items-center justify-center">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#11382B]">Emergency Fund</h2>
+              <h2 className="text-base font-bold text-slate-900">Emergency Fund</h2>
               <p className="text-xs text-zinc-500">Recommended: 6 months of essential expenses</p>
             </div>
           </div>
 
           {emergencyGoal ? (
             <>
-              <div className="p-4 rounded-2xl bg-[#F6F8F6]">
+              <div className="p-4 rounded-2xl bg-[#F8FAFC]">
                 <p className="text-xs text-zinc-500">Current Emergency Reserve</p>
-                <p className="text-2xl font-extrabold tabular-nums text-[#11382B] mt-0.5">
+                <p className="text-2xl font-extrabold tabular-nums text-slate-900 mt-0.5">
                   {formatCurrency(emergencyGoal.current_amount, currency)}
                 </p>
                 <p className="text-xs text-zinc-500 mt-1">
@@ -456,7 +456,7 @@ export default function GoalsScreen() {
                 <button
                   type="button"
                   onClick={() => setTransferModal({ goal: emergencyGoal, type: 'deposit' })}
-                  className="py-2.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                  className="py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold"
                 >
                   + Add to Reserve
                 </button>
@@ -490,7 +490,7 @@ export default function GoalsScreen() {
                   });
                   await updateProfile({ emergency_fund_target: target });
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                className="px-4 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold"
               >
                 Create Emergency Fund Goal
               </button>
@@ -511,7 +511,7 @@ export default function GoalsScreen() {
             }}
             className="bg-white rounded-3xl p-4 border border-zinc-200/70 shadow-xs space-y-2.5"
           >
-            <h3 className="text-xs font-bold text-[#11382B] flex items-center gap-1.5">
+            <h3 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-emerald-600" /> Add Wishlist Item
             </h3>
             <input
@@ -544,7 +544,7 @@ export default function GoalsScreen() {
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+              className="w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold"
             >
               Add to Wishlist
             </button>
@@ -582,7 +582,7 @@ export default function GoalsScreen() {
                       <span className="capitalize">{item.priority}</span>
                     </p>
                     {!item.purchased && (
-                      <p className="text-[10px] text-emerald-700 font-medium mt-0.5">
+                      <p className="text-[10px] text-teal-700 font-medium mt-0.5">
                         {needMore === 0
                           ? 'Affordable with current balance!'
                           : `Need ${formatCurrency(needMore, currency)} more`}
@@ -609,7 +609,7 @@ export default function GoalsScreen() {
           <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h2 className="text-sm font-bold text-[#11382B]">No-Spend Challenge</h2>
+                <h2 className="text-sm font-bold text-slate-900">No-Spend Challenge</h2>
                 <p className="text-[11px] text-zinc-500">Avoided unnecessary spending today?</p>
               </div>
               <button
@@ -618,7 +618,7 @@ export default function GoalsScreen() {
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
                   noSpendStats.todayMarked
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-[#11382B] text-white'
+                    : 'bg-teal-600 text-white'
                 }`}
               >
                 <CalendarCheck className="w-4 h-4" />
@@ -627,16 +627,16 @@ export default function GoalsScreen() {
             </div>
 
             <div className="grid grid-cols-2 gap-2 mb-4">
-              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-2.5">
+              <div className="p-3 rounded-2xl bg-teal-50 border border-emerald-100 flex items-center gap-2.5">
                 <Flame className="w-5 h-5 text-emerald-600" />
                 <div>
-                  <p className="text-[10px] text-emerald-800 font-medium">Current Streak</p>
-                  <p className="text-base font-extrabold text-[#11382B]">
+                  <p className="text-[10px] text-teal-800 font-medium">Current Streak</p>
+                  <p className="text-base font-extrabold text-slate-900">
                     {noSpendStats.streak} days
                   </p>
                 </div>
               </div>
-              <div className="p-3 rounded-2xl bg-[#F6F8F6] border border-zinc-100">
+              <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-zinc-100">
                 <p className="text-[10px] text-zinc-500 font-medium">Total No-Spend Days</p>
                 <p className="text-base font-extrabold text-zinc-900">{noSpendStats.total} days</p>
               </div>
@@ -653,7 +653,7 @@ export default function GoalsScreen() {
                     d.marked
                       ? 'bg-emerald-600 text-white shadow-2xs'
                       : d.isToday
-                        ? 'bg-emerald-50 border border-emerald-500 text-emerald-900'
+                        ? 'bg-teal-50 border border-emerald-500 text-emerald-900'
                         : 'bg-zinc-50 text-zinc-600 hover:bg-zinc-100'
                   }`}
                 >
@@ -670,7 +670,7 @@ export default function GoalsScreen() {
         <div className="space-y-4">
           {/* Subscriptions */}
           <div className="bg-white rounded-3xl p-4 border border-zinc-200/70 shadow-xs space-y-3">
-            <h3 className="text-sm font-bold text-[#11382B] flex items-center gap-1.5">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
               <Repeat className="w-4 h-4 text-emerald-600" /> Subscriptions
             </h3>
 
@@ -724,7 +724,7 @@ export default function GoalsScreen() {
               />
               <button
                 type="submit"
-                className="py-2 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                className="py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold"
               >
                 Add Sub
               </button>
@@ -758,7 +758,7 @@ export default function GoalsScreen() {
 
           {/* Upcoming Expenses */}
           <div className="bg-white rounded-3xl p-4 border border-zinc-200/70 shadow-xs space-y-3">
-            <h3 className="text-sm font-bold text-[#11382B] flex items-center gap-1.5">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
               <Receipt className="w-4 h-4 text-emerald-600" /> Upcoming Bills
             </h3>
 
@@ -797,7 +797,7 @@ export default function GoalsScreen() {
               />
               <button
                 type="submit"
-                className="col-span-2 py-2 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                className="col-span-2 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold"
               >
                 Add Upcoming Bill
               </button>
@@ -826,7 +826,7 @@ export default function GoalsScreen() {
                       <button
                         type="button"
                         onClick={() => markUpcomingPaid(bill.id)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-semibold"
+                        className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 text-[11px] font-semibold"
                       >
                         Mark Paid
                       </button>
@@ -850,14 +850,14 @@ export default function GoalsScreen() {
       {cancelGoalModal && (
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
           <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-[#11382B]">
+            <h3 className="text-base font-bold text-slate-900">
               Cancel Goal: {cancelGoalModal.name}
             </h3>
             {Number(cancelGoalModal.current_amount) > 0 ? (
               <>
                 <p className="text-xs text-zinc-600 leading-relaxed">
                   You have{' '}
-                  <span className="font-bold text-[#11382B]">
+                  <span className="font-bold text-slate-900">
                     {formatCurrency(cancelGoalModal.current_amount, currency)}
                   </span>{' '}
                   saved in this goal. Do you want to add this balance back to your main account?
@@ -869,7 +869,7 @@ export default function GoalsScreen() {
                       await deleteSavingsGoal(cancelGoalModal.id, true);
                       setCancelGoalModal(null);
                     }}
-                    className="w-full py-3 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                    className="w-full py-3 rounded-xl bg-teal-600 text-white text-xs font-semibold"
                   >
                     Yes, Return {formatCurrency(cancelGoalModal.current_amount, currency)} to Account
                   </button>
@@ -929,7 +929,7 @@ export default function GoalsScreen() {
             onSubmit={handleTransferSubmit}
             className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl"
           >
-            <h3 className="text-base font-bold text-[#11382B]">
+            <h3 className="text-base font-bold text-slate-900">
               {transferModal.type === 'deposit'
                 ? `Add Money to ${transferModal.goal.name}`
                 : `Withdraw from ${transferModal.goal.name}`}
@@ -963,7 +963,7 @@ export default function GoalsScreen() {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="flex-1 py-3 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                className="flex-1 py-3 rounded-xl bg-teal-600 text-white text-xs font-semibold"
               >
                 Confirm Transfer
               </button>

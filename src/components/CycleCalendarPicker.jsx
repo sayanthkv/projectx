@@ -85,7 +85,7 @@ export default function CycleCalendarPicker({
   }
 
   return (
-    <div className="p-3 rounded-2xl bg-[#FAFBF9] border border-zinc-200/80 space-y-2.5">
+    <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-zinc-200/80 space-y-2.5">
       {mode === 'custom' ? (
         <div className="flex items-center justify-between">
           <button
@@ -96,7 +96,7 @@ export default function CycleCalendarPicker({
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-bold text-[#11382B]">{monthLabel}</span>
+          <span className="text-xs font-bold text-slate-900">{monthLabel}</span>
           <button
             type="button"
             onClick={nextMonth}
@@ -108,10 +108,10 @@ export default function CycleCalendarPicker({
         </div>
       ) : (
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold text-[#11382B]">
+          <span className="text-[11px] font-bold text-slate-900">
             Tap cycle start day (every month)
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-full bg-teal-100 text-emerald-900 text-[10px] font-bold">
             Day {startDay}
           </span>
         </div>
@@ -151,10 +151,10 @@ export default function CycleCalendarPicker({
               onClick={() => handleDayClick(cell)}
               className={`h-8 rounded-xl text-xs font-semibold transition ${
                 isSelectedRecurring || isStart || isEnd
-                  ? 'bg-[#11382B] text-white shadow-2xs'
+                  ? 'bg-teal-600 text-white shadow-2xs'
                   : isInRange
-                    ? 'bg-emerald-100 text-emerald-900'
-                    : 'bg-white border border-zinc-200/70 text-zinc-700 hover:bg-emerald-50'
+                    ? 'bg-teal-100 text-emerald-900'
+                    : 'bg-white border border-zinc-200/70 text-zinc-700 hover:bg-teal-50'
               }`}
             >
               {cell.day}

@@ -25,14 +25,14 @@ export default function AuthScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8F6] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
       <div className="mb-8 text-center">
         <img
           src="/icon.svg"
           alt="Project X"
           className="inline-block w-14 h-14 rounded-2xl shadow-lg shadow-emerald-950/15 mb-4"
         />
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#11382B]">Project X</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Project X</h1>
         <p className="text-sm text-zinc-500 mt-1.5">
           Personal finance, custom monthly cycles & savings.
         </p>
@@ -40,11 +40,11 @@ export default function AuthScreen() {
 
       <div className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/70">
         <div className="flex items-center gap-2 mb-5">
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#11382B] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-teal-50 text-slate-900 flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#11382B]">Private Access</h2>
+            <h2 className="text-base font-bold text-slate-900">Private Access</h2>
             <p className="text-[11px] text-zinc-500">Sign in with your personal credentials.</p>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function AuthScreen() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-[#11382B] hover:bg-[#174b3a] text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -109,7 +109,7 @@ export default function AuthScreen() {
 
         <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-center gap-1.5 text-[11px]">
           {isSupabaseConfigured ? (
-            <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+            <span className="inline-flex items-center gap-1 text-teal-700 font-medium">
               <Cloud className="w-3.5 h-3.5" /> Cloud Sync Enabled (Supabase)
             </span>
           ) : (

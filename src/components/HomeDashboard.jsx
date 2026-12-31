@@ -60,54 +60,54 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       {/* Greeting */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs text-zinc-500 font-medium">Welcome back,</p>
-          <h1 className="text-xl font-bold text-[#11382B]">
+          <p className="text-xs text-slate-500 font-medium">Welcome back,</p>
+          <h1 className="text-xl font-bold text-slate-900">
             {state.profile.name || 'Friend'}
           </h1>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('budgets')}
-          className="text-right px-2.5 py-1.5 rounded-xl bg-white border border-zinc-200/80 hover:bg-zinc-50 transition"
+          className="text-right px-2.5 py-1.5 rounded-xl bg-white border border-slate-200/80 hover:bg-slate-50 transition"
         >
-          <p className="text-[10px] text-zinc-400 font-medium flex items-center justify-end gap-1">
-            <Calendar className="w-3 h-3 text-emerald-700" /> Budget Cycle
+          <p className="text-[10px] text-slate-400 font-medium flex items-center justify-end gap-1">
+            <Calendar className="w-3 h-3 text-teal-600" /> Budget Cycle
           </p>
-          <p className="text-[11px] font-semibold text-zinc-700">
+          <p className="text-[11px] font-semibold text-slate-700">
             {formatDateDDMMYYYY(smartBudget.period.startISO)} –{' '}
             {formatDateDDMMYYYY(smartBudget.period.endISO)}
           </p>
         </button>
       </div>
 
-      {/* Total Account Balance & Balance After Goals Hero Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#11382B] via-[#154636] to-[#0D2B21] text-white p-5 shadow-lg shadow-emerald-950/15">
+      {/* Light Airy Total Account Balance & Balance After Goals Hero Card */}
+      <div className="rounded-3xl bg-gradient-to-br from-teal-50 via-white to-emerald-50 text-slate-900 p-5 border border-teal-200/70 shadow-sm shadow-teal-900/5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-emerald-200/90">
+          <span className="text-xs font-semibold text-teal-700">
             Available Balance (After Goals)
           </span>
-          <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-emerald-200">
+          <span className="px-2.5 py-0.5 rounded-full bg-teal-100/80 text-[11px] font-bold text-teal-800">
             {currency}
           </span>
         </div>
         <p
           className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1.5 ${
-            balances.availableBalance < 0 ? 'text-rose-300' : 'text-white'
+            balances.availableBalance < 0 ? 'text-rose-600' : 'text-slate-900'
           }`}
         >
           {formatCurrency(balances.availableBalance, currency)}
         </p>
 
-        <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-white/10">
+        <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-teal-200/60">
           <div>
-            <p className="text-[11px] text-emerald-200/75">Total Account Balance</p>
-            <p className="text-sm font-bold tabular-nums text-white mt-0.5">
+            <p className="text-[11px] text-slate-500 font-medium">Total Account Balance</p>
+            <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
               {formatCurrency(balances.totalAccountBalance, currency)}
             </p>
           </div>
           <div>
-            <p className="text-[11px] text-emerald-200/75">Allocated to Goals</p>
-            <p className="text-sm font-bold tabular-nums text-emerald-300 mt-0.5">
+            <p className="text-[11px] text-slate-500 font-medium">Allocated to Goals</p>
+            <p className="text-sm font-bold tabular-nums text-teal-700 mt-0.5">
               {formatCurrency(balances.totalSaved, currency)}
             </p>
           </div>
@@ -163,7 +163,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-sm font-bold text-[#11382B]">Today's Budget</h2>
+            <h2 className="text-sm font-bold text-slate-900">Today's Budget</h2>
             <p className="text-[11px] text-zinc-500">
               {smartBudget.period.remainingDays} days left in cycle
             </p>
@@ -171,7 +171,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate('budgets')}
-            className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-semibold"
+            className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold"
           >
             Edit
           </button>
@@ -180,7 +180,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         <div className="grid grid-cols-3 gap-2 my-3">
           <div className="p-2.5 rounded-2xl bg-[#F6F8F6]">
             <p className="text-[10px] font-medium text-zinc-500">Daily Target</p>
-            <p className="text-sm font-bold tabular-nums text-[#11382B] mt-0.5">
+            <p className="text-sm font-bold tabular-nums text-slate-900 mt-0.5">
               {formatCurrency(smartBudget.todayDailyBudget, currency)}
             </p>
           </div>
@@ -219,7 +219,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       {/* Monthly Overview Card */}
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-[#11382B]">Monthly Overview</h2>
+          <h2 className="text-sm font-bold text-slate-900">Monthly Overview</h2>
           <button
             type="button"
             onClick={() => onNavigate('budgets')}
@@ -272,7 +272,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
                 ? 'bg-rose-500'
                 : smartBudget.monthlyUtilizationPct >= 80
                   ? 'bg-amber-500'
-                  : 'bg-[#11382B]'
+                  : 'bg-teal-600'
             }`}
             style={{ width: `${monthlyPct}%` }}
           />
@@ -286,7 +286,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-[#11382B]">{insights[0].title}</p>
+            <p className="text-xs font-bold text-slate-900">{insights[0].title}</p>
             <p className="text-[11px] text-emerald-900/80 mt-0.5 leading-relaxed">
               {insights[0].body}
             </p>
@@ -313,7 +313,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       {/* Recent Transactions */}
       <div className="bg-white rounded-3xl p-4.5 border border-zinc-200/70 shadow-xs">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-[#11382B]">Recent Transactions</h2>
+          <h2 className="text-sm font-bold text-slate-900">Recent Transactions</h2>
           <button
             type="button"
             onClick={() => onNavigate('transactions')}
