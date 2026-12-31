@@ -111,23 +111,23 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-indigo-900/20 backdrop-blur-xs flex items-end sm:items-center justify-center">
-      <div className="bg-[#FAF9FF] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-orange-900/20 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div className="bg-[#FFFDFB] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-indigo-900">
+          <h2 className="text-lg font-bold text-orange-900">
             {editTx ? 'Edit Transaction' : 'New Transaction'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-indigo-50/80 flex items-center justify-center text-slate-500 hover:bg-zinc-200"
+            className="w-8 h-8 rounded-full bg-orange-50/80 flex items-center justify-center text-slate-500 hover:bg-zinc-200"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {!editTx && (
-          <div className="grid grid-cols-3 gap-1.5 p-1 bg-indigo-50/80 rounded-2xl mb-4">
+          <div className="grid grid-cols-3 gap-1.5 p-1 bg-orange-50/80 rounded-2xl mb-4">
             {[
               { id: 'expense', label: 'Expense' },
               { id: 'income', label: 'Income' },
@@ -143,8 +143,8 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 }}
                 className={`py-2 text-xs font-semibold rounded-xl transition ${
                   type === tab.id
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-indigo-900'
+                    ? 'bg-orange-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-orange-900'
                 }`}
               >
                 {tab.label}
@@ -164,7 +164,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00 (negative allowed)"
-              className="w-full px-4 py-3 rounded-2xl bg-[#F4F6FF] border border-indigo-100 text-2xl font-bold tabular-nums text-indigo-900 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+              className="w-full px-4 py-3 rounded-2xl bg-[#FFF7F2] border border-orange-100 text-2xl font-bold tabular-nums text-orange-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
             />
           </div>
 
@@ -179,7 +179,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 <select
                   value={goalId}
                   onChange={(e) => setGoalId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7F2] border border-orange-100 text-sm focus:outline-none"
                 >
                   {state.savings_goals.map((g) => (
                     <option key={g.id} value={g.id}>
@@ -197,7 +197,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                   <button
                     type="button"
                     onClick={() => setShowNewCat((v) => !v)}
-                    className="text-xs font-semibold text-indigo-700 flex items-center gap-1"
+                    className="text-xs font-semibold text-orange-700 flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Custom
                   </button>
@@ -211,12 +211,12 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                     value={newCat}
                     onChange={(e) => setNewCat(e.target.value)}
                     placeholder="New category name"
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-xs focus:outline-none"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#FFF7F2] border border-orange-100 text-xs focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomCat}
-                    className="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold"
+                    className="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold"
                   >
                     <Check className="w-4 h-4" />
                   </button>
@@ -231,8 +231,8 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                     onClick={() => setCategory(cat)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
                       category === cat
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-[#F4F6FF] text-slate-600 border-indigo-100 hover:bg-indigo-50/80'
+                        ? 'bg-orange-600 text-white border-orange-600'
+                        : 'bg-[#FFF7F2] text-slate-600 border-orange-100 hover:bg-orange-50/80'
                     }`}
                   >
                     {cat}
@@ -251,7 +251,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={type === 'savings_transfer' ? 'Optional note' : 'e.g. Lunch, Uber'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7F2] border border-orange-100 text-sm focus:outline-none"
               />
             </div>
             <div>
@@ -261,7 +261,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#FFF7F2] border border-orange-100 text-sm focus:outline-none"
               />
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add extra context..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FF] border border-indigo-100 text-sm focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF7F2] border border-orange-100 text-sm focus:outline-none"
             />
           </div>
 
@@ -286,7 +286,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm transition disabled:opacity-60"
           >
             {submitting
               ? 'Saving...'

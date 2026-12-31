@@ -19,11 +19,11 @@ function AppShell() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F0F4FF] flex flex-col items-center justify-center gap-5 px-6">
+      <div className="min-h-screen bg-[#FFF8F5] flex flex-col items-center justify-center gap-5 px-6">
         <img
           src="/icon-192.png"
           alt="Project X"
-          className="w-14 h-14 rounded-2xl shadow-lg shadow-indigo-900/15 animate-fade-up"
+          className="w-14 h-14 rounded-2xl shadow-lg shadow-orange-900/15 animate-fade-up"
         />
         <WormLoader label="Loading Project X..." />
       </div>
