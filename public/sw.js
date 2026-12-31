@@ -1,10 +1,12 @@
-const CACHE_NAME = 'project-x-cache-v1';
+const CACHE_NAME = 'project-x-cache-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icon.svg',
+  '/favicon.svg?v=3',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon.svg?v=3',
 ];
 
 self.addEventListener('install', (event) => {

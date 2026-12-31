@@ -1,7 +1,7 @@
 {
   "name": "Project X — Personal Finance & Smart Savings",
   "short_name": "Project X",
-  "description": "Manage daily spending, smart carry-forward budgets, and personal savings goals.",
+  "description": "Manage daily spending, custom monthly cycles, and personal savings goals.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -10,10 +10,22 @@
   "categories": ["finance", "productivity"],
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "192x192 512x512 any",
-      "type": "image/svg+xml",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
