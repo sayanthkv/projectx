@@ -66,7 +66,8 @@ export function calculateBalances(profile, transactions = [], savingsGoals = [])
   }
 
   const netSavingsTransferred = totalGoalDeposits - totalGoalWithdrawals;
-  const availableBalance = openingBalance + totalIncome - totalExpenses - netSavingsTransferred;
+  const totalAccountBalance = openingBalance + totalIncome - totalExpenses;
+  const availableBalance = totalAccountBalance - netSavingsTransferred;
   const totalSaved = savingsGoals.reduce((sum, g) => sum + (Number(g.current_amount) || 0), 0);
   const netWorth = availableBalance + totalSaved;
 
@@ -77,6 +78,7 @@ export function calculateBalances(profile, transactions = [], savingsGoals = [])
     totalGoalDeposits,
     totalGoalWithdrawals,
     netSavingsTransferred,
+    totalAccountBalance,
     availableBalance,
     totalSaved,
     netWorth,

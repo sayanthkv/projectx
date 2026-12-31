@@ -60,8 +60,9 @@ export default function GoalsScreen() {
     icon: 'Target',
   });
 
-  // Goal Transfer Modal State
+  // Goal Transfer & Cancel Modal State
   const [transferModal, setTransferModal] = useState(null); // { goal, type: 'deposit'|'withdrawal' }
+  const [cancelGoalModal, setCancelGoalModal] = useState(null); // goal object
   const [transferAmount, setTransferAmount] = useState('');
   const [transferNote, setTransferNote] = useState('');
   const [transferErr, setTransferErr] = useState('');
@@ -348,8 +349,9 @@ export default function GoalsScreen() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteSavingsGoal(goal.id)}
+                        onClick={() => setCancelGoalModal(goal)}
                         className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600"
+                        aria-label="Cancel goal"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -840,6 +842,82 @@ export default function GoalsScreen() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cancel Goal Modal */}
+      {cancelGoalModal && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center">
+          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-[#11382B]">
+              Cancel Goal: {cancelGoalModal.name}
+            </h3>
+            {Number(cancelGoalModal.current_amount) > 0 ? (
+              <>
+                <p className="text-xs text-zinc-600 leading-relaxed">
+                  You have{' '}
+                  <span className="font-bold text-[#11382B]">
+                    {formatCurrency(cancelGoalModal.current_amount, currency)}
+                  </span>{' '}
+                  saved in this goal. Do you want to add this balance back to your main account?
+                </p>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await deleteSavingsGoal(cancelGoalModal.id, true);
+                      setCancelGoalModal(null);
+                    }}
+                    className="w-full py-3 rounded-xl bg-[#11382B] text-white text-xs font-semibold"
+                  >
+                    Yes, Return {formatCurrency(cancelGoalModal.current_amount, currency)} to Account
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await deleteSavingsGoal(cancelGoalModal.id, false);
+                      setCancelGoalModal(null);
+                    }}
+                    className="w-full py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"
+                  >
+                    No, Delete Without Returning Balance
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCancelGoalModal(null)}
+                    className="w-full py-2.5 rounded-xl bg-zinc-100 text-zinc-600 text-xs font-semibold"
+                  >
+                    Keep Goal
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-zinc-600">
+                  Are you sure you want to cancel and delete this goal?
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await deleteSavingsGoal(cancelGoalModal.id, false);
+                      setCancelGoalModal(null);
+                    }}
+                    className="flex-1 py-3 rounded-xl bg-rose-600 text-white text-xs font-semibold"
+                  >
+                    Delete Goal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCancelGoalModal(null)}
+                    className="px-4 py-3 rounded-xl bg-zinc-100 text-zinc-600 text-xs font-semibold"
+                  >
+                    Keep
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

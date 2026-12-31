@@ -64,31 +64,35 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         </button>
       </div>
 
-      {/* Total Available Balance Hero Card */}
+      {/* Total Account Balance & Balance After Goals Hero Card */}
       <div className="rounded-3xl bg-gradient-to-br from-[#11382B] via-[#154636] to-[#0D2B21] text-white p-5 shadow-lg shadow-emerald-950/15">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-emerald-200/90">
-            Total Available Balance
+            Available Balance (After Goals)
           </span>
           <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-emerald-200">
             {currency}
           </span>
         </div>
-        <p className="text-3xl font-extrabold tracking-tight tabular-nums mt-1.5">
+        <p
+          className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1.5 ${
+            balances.availableBalance < 0 ? 'text-rose-300' : 'text-white'
+          }`}
+        >
           {formatCurrency(balances.availableBalance, currency)}
         </p>
 
         <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-white/10">
           <div>
-            <p className="text-[11px] text-emerald-200/75">Total Saved in Goals</p>
-            <p className="text-sm font-bold tabular-nums text-emerald-300 mt-0.5">
-              {formatCurrency(balances.totalSaved, currency)}
+            <p className="text-[11px] text-emerald-200/75">Total Account Balance</p>
+            <p className="text-sm font-bold tabular-nums text-white mt-0.5">
+              {formatCurrency(balances.totalAccountBalance, currency)}
             </p>
           </div>
           <div>
-            <p className="text-[11px] text-emerald-200/75">Total Net Worth</p>
-            <p className="text-sm font-bold tabular-nums text-white mt-0.5">
-              {formatCurrency(balances.netWorth, currency)}
+            <p className="text-[11px] text-emerald-200/75">Allocated to Goals</p>
+            <p className="text-sm font-bold tabular-nums text-emerald-300 mt-0.5">
+              {formatCurrency(balances.totalSaved, currency)}
             </p>
           </div>
         </div>

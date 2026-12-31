@@ -639,13 +639,44 @@ export function FinanceProvider({ children }) {
     showToast('Savings goal updated');
   }
 
-  async function deleteSavingsGoal(id) {
+  async function deleteSavingsGoal(id, returnToAccount = false) {
+    const goal = state.savings_goals.find((g) => g.id === id);
+    const savedAmt = Number(goal?.current_amount) || 0;
+
+    if (returnToAccount && goal && savedAmt > 0) {
+      const today = toISODate(new Date());
+      const returnTx = {
+        id: genId('tx'),
+        amount: savedAmt,
+        type: 'savings_withdrawal',
+        category: 'Savings',
+        description: `Returned from cancelled goal: ${goal.name}`,
+        date: today,
+        notes: 'Goal cancelled — balance returned to account',
+        goal_id: null,
+        created_at: new Date().toISOString(),
+      };
+      setState((prev) => ({
+        ...prev,
+        savings_goals: prev.savings_goals.filter((g) => g.id !== id),
+        transactions: [returnTx, ...prev.transactions],
+      }));
+      await Promise.all([
+        syncMutation('transactions', 'insert', returnTx),
+        syncMutation('savings_goals', 'delete', null, id),
+      ]);
+      showToast(
+        `Goal cancelled. ${formatCurrency(savedAmt, state.profile.currency)} returned to account.`
+      );
+      return;
+    }
+
     setState((prev) => ({
       ...prev,
       savings_goals: prev.savings_goals.filter((g) => g.id !== id),
     }));
     await syncMutation('savings_goals', 'delete', null, id);
-    showToast('Savings goal deleted');
+    showToast('Goal cancelled');
   }
 
   /**
