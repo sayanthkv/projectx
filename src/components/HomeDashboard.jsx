@@ -16,7 +16,7 @@ import { getCategoryIcon } from '../utils/icons';
 import { generateSmartInsights } from '../utils/insights';
 
 export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
-  const { state, balances, smartBudget, categoryBudgets } = useFinance();
+  const { state, balances, smartBudget, categoryBudgets, isHydrating } = useFinance();
   const currency = state.profile.currency || 'INR';
 
   const recentTransactions = useMemo(
@@ -38,6 +38,22 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
 
   const dailyPct = Math.min(100, Math.max(0, smartBudget.dailyUtilizationPct));
   const monthlyPct = Math.min(100, Math.max(0, smartBudget.monthlyUtilizationPct));
+
+  if (isHydrating && state.transactions.length === 0 && !state.profile.onboarding_completed) {
+    return (
+      <div className="space-y-4">
+        <div className="h-10 w-44 rounded-2xl skeleton-shimmer" />
+        <div className="h-40 w-full rounded-3xl skeleton-shimmer" />
+        <div className="grid grid-cols-4 gap-2">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-20 rounded-2xl skeleton-shimmer" />
+          ))}
+        </div>
+        <div className="h-36 w-full rounded-3xl skeleton-shimmer" />
+        <div className="h-36 w-full rounded-3xl skeleton-shimmer" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

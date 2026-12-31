@@ -18,9 +18,16 @@ function AppShell() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#FAFBF9] flex flex-col items-center justify-center gap-3">
-        <img src="/icon.svg" alt="Project X" className="w-12 h-12 rounded-2xl animate-pulse shadow-md" />
-        <p className="text-xs font-semibold text-zinc-500">Loading Project X...</p>
+      <div className="min-h-screen bg-[#FAFBF9] flex flex-col items-center justify-center gap-4 px-6">
+        <img
+          src="/icon-192.png"
+          alt="Project X"
+          className="w-14 h-14 rounded-2xl shadow-lg shadow-emerald-950/15 animate-fade-up"
+        />
+        <div className="w-36 h-1.5 bg-zinc-200 rounded-full overflow-hidden">
+          <div className="h-full w-full bg-[#11382B] rounded-full animate-indeterminate" />
+        </div>
+        <p className="text-xs font-semibold text-zinc-500 tracking-wide">Loading Project X...</p>
       </div>
     );
   }

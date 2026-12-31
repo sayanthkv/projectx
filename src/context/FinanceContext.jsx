@@ -62,6 +62,7 @@ export function FinanceProvider({ children }) {
   const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [syncQueue, setSyncQueue] = useState([]);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isHydrating, setIsHydrating] = useState(false);
   const [toast, setToast] = useState(null);
 
   const [state, setState] = useState(EMPTY_USER_STATE);
@@ -184,6 +185,7 @@ export function FinanceProvider({ children }) {
 
     if (!isSupabaseConfigured || !supabase || !navigator.onLine) return;
 
+    setIsHydrating(true);
     try {
       const [
         profRes,
@@ -222,6 +224,8 @@ export function FinanceProvider({ children }) {
       }));
     } catch (err) {
       console.warn('Supabase load fallback to local cache:', err);
+    } finally {
+      setIsHydrating(false);
     }
   }
 
@@ -974,6 +978,7 @@ export function FinanceProvider({ children }) {
     authLoading,
     isOnline,
     isSyncing,
+    isHydrating,
     pendingSyncCount: syncQueue.length,
     toast,
     showToast,

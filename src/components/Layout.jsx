@@ -25,7 +25,7 @@ const NAV_ITEMS = [
 ];
 
 export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }) {
-  const { isOnline, pendingSyncCount, isSyncing, syncNow, notifications, toast } =
+  const { isOnline, pendingSyncCount, isSyncing, isHydrating, syncNow, notifications, toast } =
     useFinance();
   const [showNotifs, setShowNotifs] = useState(false);
 
@@ -33,7 +33,12 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
     <div className="min-h-screen bg-[#F2F5F2] flex justify-center">
       <div className="w-full max-w-md min-h-screen bg-[#FAFBF9] shadow-xl shadow-zinc-900/5 flex flex-col relative">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-[#FAFBF9]/90 backdrop-blur-md border-b border-zinc-200/60 px-4 py-3 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-[#FAFBF9]/90 backdrop-blur-md border-b border-zinc-200/60 px-4 py-3 flex items-center justify-between relative overflow-hidden">
+          {(isSyncing || isHydrating) && (
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-100 overflow-hidden">
+              <div className="h-full w-full bg-emerald-600 animate-indeterminate" />
+            </div>
+          )}
           <div className="flex items-center gap-2.5">
             <img
               src="/icon.svg"
@@ -127,7 +132,9 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
         )}
 
         {/* Main Content */}
-        <main className="flex-1 px-4 pt-4 pb-28 overflow-y-auto">{children}</main>
+        <main key={activeTab} className="flex-1 px-4 pt-4 pb-28 overflow-y-auto animate-fade-up">
+          {children}
+        </main>
 
         {/* Floating Add Transaction Button */}
         <button

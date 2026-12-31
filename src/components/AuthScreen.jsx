@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, ArrowRight, Lock } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Lock, Loader2 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 
 export default function AuthScreen() {
@@ -94,8 +94,15 @@ export default function AuthScreen() {
             disabled={loading}
             className="w-full py-3.5 rounded-xl bg-[#11382B] hover:bg-[#174b3a] text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
-            {loading ? 'Signing in...' : 'Log in to Project X'}
-            <ArrowRight className="w-4 h-4" />
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Signing in...
+              </>
+            ) : (
+              <>
+                Log in to Project X <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
       </div>
