@@ -147,9 +147,9 @@ export default function AnalyticsScreen({ onBack }) {
 
   const incomeVsExpenseData = useMemo(
     () => [
-      { name: 'Income', amount: kpis.income, fill: '#F97316' },
-      { name: 'Expenses', amount: kpis.expenses, fill: '#F43F5E' },
-      { name: 'Saved', amount: kpis.saved, fill: '#FB923C' },
+      { name: 'Income', amount: kpis.income, fill: '#1F4D5A' },
+      { name: 'Expenses', amount: kpis.expenses, fill: '#0F1F2B' },
+      { name: 'Saved', amount: kpis.saved, fill: '#5EA3A3' },
     ],
     [kpis]
   );
@@ -188,13 +188,13 @@ export default function AnalyticsScreen({ onBack }) {
             <button
               type="button"
               onClick={onBack}
-              className="w-8 h-8 rounded-full bg-[#FFFDFB] border border-orange-100 flex items-center justify-center text-slate-600"
+              className="w-8 h-8 rounded-full bg-white border border-[#D9F1EF] flex items-center justify-center text-slate-600"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
           <div>
-            <h1 className="text-xl font-bold text-orange-900">Analytics & Reports</h1>
+            <h1 className="text-xl font-bold text-[#0F1F2B]">Analytics & Reports</h1>
             <p className="text-xs text-slate-500">Spending trends, savings & CSV export.</p>
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function AnalyticsScreen({ onBack }) {
               `project-x-${selectedMonth}.csv`
             )
           }
-          className="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-xl bg-[#1F4D5A] text-white text-xs font-semibold flex items-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5" /> CSV
         </button>
@@ -217,7 +217,7 @@ export default function AnalyticsScreen({ onBack }) {
       <select
         value={selectedMonth}
         onChange={(e) => setSelectedMonth(e.target.value)}
-        className="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFFDFB] border border-orange-100 text-xs font-bold text-orange-900"
+        className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#D9F1EF] text-xs font-bold text-[#0F1F2B]"
       >
         {availableMonths.map((mk) => (
           <option key={mk} value={mk}>
@@ -228,52 +228,52 @@ export default function AnalyticsScreen({ onBack }) {
 
       {/* KPI Grid */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="bg-[#FFFDFB] rounded-2xl p-3.5 border border-orange-100/70">
+        <div className="bg-white rounded-2xl p-3.5 border border-[#D9F1EF]/70">
           <p className="text-[11px] text-slate-500">Total Income</p>
-          <p className="text-base font-bold tabular-nums text-orange-700 mt-0.5">
+          <p className="text-base font-bold tabular-nums text-[#1F4D5A] mt-0.5">
             {formatCurrency(kpis.income, currency)}
           </p>
         </div>
-        <div className="bg-[#FFFDFB] rounded-2xl p-3.5 border border-orange-100/70">
+        <div className="bg-white rounded-2xl p-3.5 border border-[#D9F1EF]/70">
           <p className="text-[11px] text-slate-500">Total Expenses</p>
-          <p className="text-base font-bold tabular-nums text-orange-900 mt-0.5">
+          <p className="text-base font-bold tabular-nums text-[#0F1F2B] mt-0.5">
             {formatCurrency(kpis.expenses, currency)}
           </p>
         </div>
-        <div className="bg-[#FFFDFB] rounded-2xl p-3.5 border border-orange-100/70">
+        <div className="bg-white rounded-2xl p-3.5 border border-[#D9F1EF]/70">
           <p className="text-[11px] text-slate-500">Total Saved</p>
-          <p className="text-base font-bold tabular-nums text-orange-700 mt-0.5">
+          <p className="text-base font-bold tabular-nums text-[#1F4D5A] mt-0.5">
             {formatCurrency(kpis.saved, currency)}
           </p>
         </div>
-        <div className="bg-[#FFFDFB] rounded-2xl p-3.5 border border-orange-100/70">
+        <div className="bg-white rounded-2xl p-3.5 border border-[#D9F1EF]/70">
           <p className="text-[11px] text-slate-500">Avg Daily Spend</p>
-          <p className="text-base font-bold tabular-nums text-orange-900 mt-0.5">
+          <p className="text-base font-bold tabular-nums text-[#0F1F2B] mt-0.5">
             {formatCurrency(kpis.avgDaily, currency)}
           </p>
         </div>
-        <div className="bg-[#FFFDFB] rounded-2xl p-3.5 border border-orange-100/70">
+        <div className="bg-white rounded-2xl p-3.5 border border-[#D9F1EF]/70">
           <p className="text-[11px] text-slate-500">Top Category</p>
-          <p className="text-sm font-bold text-orange-900 mt-0.5 truncate">{kpis.highestCat}</p>
+          <p className="text-sm font-bold text-[#0F1F2B] mt-0.5 truncate">{kpis.highestCat}</p>
         </div>
-        <div className="bg-[#FFFDFB] rounded-2xl p-3.5 border border-orange-100/70">
+        <div className="bg-white rounded-2xl p-3.5 border border-[#D9F1EF]/70">
           <p className="text-[11px] text-slate-500">Best Saving Month</p>
-          <p className="text-sm font-bold text-orange-900 mt-0.5 truncate">{kpis.bestMonth}</p>
+          <p className="text-sm font-bold text-[#0F1F2B] mt-0.5 truncate">{kpis.bestMonth}</p>
         </div>
       </div>
 
       {/* Spending Chart (Daily / Weekly / Monthly) */}
-      <div className="bg-[#FFFDFB] rounded-3xl p-4 border border-orange-100/70 shadow-xs">
+      <div className="bg-white rounded-3xl p-4 border border-[#D9F1EF]/70 shadow-xs">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-orange-900">Spending Trend</h2>
-          <div className="flex gap-1 bg-orange-50/80 p-0.5 rounded-xl">
+          <h2 className="text-sm font-bold text-[#0F1F2B]">Spending Trend</h2>
+          <div className="flex gap-1 bg-[#D9F1EF]/70 p-0.5 rounded-xl">
             {['daily', 'weekly', 'monthly'].map((g) => (
               <button
                 key={g}
                 type="button"
                 onClick={() => setGranularity(g)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold capitalize ${
-                  granularity === g ? 'bg-[#FFFDFB] text-orange-900 shadow-2xs' : 'text-slate-500'
+                  granularity === g ? 'bg-white text-[#0F1F2B] shadow-2xs' : 'text-slate-500'
                 }`}
               >
                 {g}
@@ -288,15 +288,15 @@ export default function AnalyticsScreen({ onBack }) {
               <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#71717a' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 10, fill: '#71717a' }} axisLine={false} tickLine={false} width={42} />
               <Tooltip formatter={(val) => formatCurrency(val, currency)} />
-              <Bar dataKey="amount" fill="#FB923C" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="amount" fill="#5EA3A3" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Category Pie Chart */}
-      <div className="bg-[#FFFDFB] rounded-3xl p-4 border border-orange-100/70 shadow-xs">
-        <h2 className="text-sm font-bold text-orange-900 mb-2">Category Breakdown</h2>
+      <div className="bg-white rounded-3xl p-4 border border-[#D9F1EF]/70 shadow-xs">
+        <h2 className="text-sm font-bold text-[#0F1F2B] mb-2">Category Breakdown</h2>
         {categoryPieData.length === 0 ? (
           <p className="text-xs text-slate-400 text-center py-8">No expenses for this month.</p>
         ) : (
@@ -326,7 +326,7 @@ export default function AnalyticsScreen({ onBack }) {
               {categoryPieData.map((c) => (
                 <span
                   key={c.name}
-                  className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 bg-[#FFF7F2] px-2.5 py-1 rounded-full"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 bg-[#F4FBFA] px-2.5 py-1 rounded-full"
                 >
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.color }} />
                   {c.name}
@@ -338,8 +338,8 @@ export default function AnalyticsScreen({ onBack }) {
       </div>
 
       {/* Income vs Expense */}
-      <div className="bg-[#FFFDFB] rounded-3xl p-4 border border-orange-100/70 shadow-xs">
-        <h2 className="text-sm font-bold text-orange-900 mb-3">Income vs Expense vs Saved</h2>
+      <div className="bg-white rounded-3xl p-4 border border-[#D9F1EF]/70 shadow-xs">
+        <h2 className="text-sm font-bold text-[#0F1F2B] mb-3">Income vs Expense vs Saved</h2>
         <div className="h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={incomeVsExpenseData}>
@@ -358,8 +358,8 @@ export default function AnalyticsScreen({ onBack }) {
 
       {/* Savings Growth */}
       {savingsGrowthData.length > 0 && (
-        <div className="bg-[#FFFDFB] rounded-3xl p-4 border border-orange-100/70 shadow-xs">
-          <h2 className="text-sm font-bold text-orange-900 mb-3">Savings Growth</h2>
+        <div className="bg-white rounded-3xl p-4 border border-[#D9F1EF]/70 shadow-xs">
+          <h2 className="text-sm font-bold text-[#0F1F2B] mb-3">Savings Growth</h2>
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={savingsGrowthData}>
@@ -370,8 +370,8 @@ export default function AnalyticsScreen({ onBack }) {
                 <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="#F59E0B"
-                  fill="#F97316"
+                  stroke="#5EA3A3"
+                  fill="#1F4D5A"
                   fillOpacity={0.2}
                   strokeWidth={2}
                 />
@@ -382,13 +382,13 @@ export default function AnalyticsScreen({ onBack }) {
       )}
 
       {/* Smart Insights */}
-      <div className="bg-[#FFFDFB] rounded-3xl p-4 border border-orange-100/70 shadow-xs space-y-2.5">
-        <h2 className="text-sm font-bold text-orange-900 flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-amber-600" /> Smart Financial Insights
+      <div className="bg-white rounded-3xl p-4 border border-[#D9F1EF]/70 shadow-xs space-y-2.5">
+        <h2 className="text-sm font-bold text-[#0F1F2B] flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4 text-[#5EA3A3]" /> Smart Financial Insights
         </h2>
         {insights.map((ins) => (
-          <div key={ins.id} className="p-3 rounded-2xl bg-[#FFF8F5] border border-orange-100/70">
-            <p className="text-xs font-bold text-orange-900">{ins.title}</p>
+          <div key={ins.id} className="p-3 rounded-2xl bg-[#F4FBFA] border border-[#D9F1EF]/70">
+            <p className="text-xs font-bold text-[#0F1F2B]">{ins.title}</p>
             <p className="text-[11px] text-slate-500 mt-0.5">{ins.body}</p>
           </div>
         ))}

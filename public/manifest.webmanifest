@@ -5,8 +5,8 @@
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF8F5",
-  "theme_color": "#F97316",
+  "background_color": "#F4FBFA",
+  "theme_color": "#1F4D5A",
   "categories": ["finance", "productivity"],
   "icons": [
     {
@@ -22,7 +22,7 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/icon.svg?v=7",
+      "src": "/icon.svg?v=8",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

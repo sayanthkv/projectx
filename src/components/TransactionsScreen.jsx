@@ -69,7 +69,7 @@ export default function TransactionsScreen({ onEditTx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-orange-900">Transactions</h1>
+        <h1 className="text-xl font-bold text-[#0F1F2B]">Transactions</h1>
         <p className="text-xs text-slate-500">Search, filter, and manage every record.</p>
       </div>
 
@@ -81,7 +81,7 @@ export default function TransactionsScreen({ onEditTx }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search description, category, notes..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#FFFDFB] border border-orange-100/80 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+          className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#D9F1EF]/80 text-sm focus:outline-none focus:ring-2 focus:ring-[#5EA3A3]/30"
         />
       </div>
 
@@ -99,8 +99,8 @@ export default function TransactionsScreen({ onEditTx }) {
             onClick={() => setTypeFilter(pill.id)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${
               typeFilter === pill.id
-                ? 'bg-orange-600 text-white'
-                : 'bg-[#FFFDFB] border border-orange-100 text-slate-600'
+                ? 'bg-[#1F4D5A] text-white'
+                : 'bg-white border border-[#D9F1EF] text-slate-600'
             }`}
           >
             {pill.label}
@@ -115,7 +115,7 @@ export default function TransactionsScreen({ onEditTx }) {
           <select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#FFFDFB] border border-orange-100 text-xs font-medium text-slate-600 focus:outline-none"
+            className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-[#D9F1EF] text-xs font-medium text-slate-600 focus:outline-none"
           >
             <option value="all">All Dates</option>
             <option value="today">Today</option>
@@ -127,7 +127,7 @@ export default function TransactionsScreen({ onEditTx }) {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl bg-[#FFFDFB] border border-orange-100 text-xs font-medium text-slate-600 focus:outline-none"
+          className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9F1EF] text-xs font-medium text-slate-600 focus:outline-none"
         >
           <option value="all">All Categories</option>
           {allCategories.map((c) => (
@@ -140,15 +140,15 @@ export default function TransactionsScreen({ onEditTx }) {
 
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="p-3 rounded-2xl bg-orange-50/80 border border-amber-100">
-          <p className="text-[11px] text-orange-800 font-medium">Filtered Income</p>
-          <p className="text-sm font-bold tabular-nums text-amber-900 mt-0.5">
+        <div className="p-3 rounded-2xl bg-[#D9F1EF]/70 border border-[#D9F1EF]">
+          <p className="text-[11px] text-[#1F4D5A] font-medium">Filtered Income</p>
+          <p className="text-sm font-bold tabular-nums text-[#0F1F2B] mt-0.5">
             +{formatCurrency(summary.inflow, currency)}
           </p>
         </div>
-        <div className="p-3 rounded-2xl bg-[#FFFDFB] border border-orange-100/70">
+        <div className="p-3 rounded-2xl bg-white border border-[#D9F1EF]/70">
           <p className="text-[11px] text-slate-500 font-medium">Filtered Expenses</p>
-          <p className="text-sm font-bold tabular-nums text-orange-900 mt-0.5">
+          <p className="text-sm font-bold tabular-nums text-[#0F1F2B] mt-0.5">
             -{formatCurrency(summary.outflow, currency)}
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function TransactionsScreen({ onEditTx }) {
       {/* Transaction List */}
       <div className="space-y-2">
         {filtered.length === 0 ? (
-          <div className="bg-[#FFFDFB] rounded-3xl p-8 text-center border border-orange-100/70">
+          <div className="bg-white rounded-3xl p-8 text-center border border-[#D9F1EF]/70">
             <p className="text-sm font-semibold text-slate-600">No matching transactions</p>
             <p className="text-xs text-slate-400 mt-1">Try adjusting your filters or search term.</p>
           </div>
@@ -171,22 +171,22 @@ export default function TransactionsScreen({ onEditTx }) {
             return (
               <div
                 key={tx.id}
-                className="bg-[#FFFDFB] rounded-2xl p-3.5 border border-orange-100/70 shadow-2xs flex items-center justify-between gap-3"
+                className="bg-white rounded-2xl p-3.5 border border-[#D9F1EF]/70 shadow-2xs flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       tx.type === 'income'
-                        ? 'bg-orange-50 text-orange-700'
+                        ? 'bg-[#D9F1EF]/70 text-[#1F4D5A]'
                         : isTransfer
-                          ? 'bg-orange-50 text-orange-800'
-                          : 'bg-orange-50/80 text-slate-600'
+                          ? 'bg-[#D9F1EF]/70 text-[#1F4D5A]'
+                          : 'bg-[#D9F1EF]/70 text-slate-600'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-orange-900 truncate">{tx.description}</p>
+                    <p className="text-xs font-bold text-[#0F1F2B] truncate">{tx.description}</p>
                     <p className="text-[11px] text-slate-500">
                       {tx.category} • {formatDateDDMMYYYY(tx.date)}
                     </p>
@@ -201,10 +201,10 @@ export default function TransactionsScreen({ onEditTx }) {
                     <p
                       className={`text-xs font-bold tabular-nums ${
                         tx.type === 'income'
-                          ? 'text-orange-700'
+                          ? 'text-[#1F4D5A]'
                           : isTransfer
-                            ? 'text-orange-700'
-                            : 'text-orange-900'
+                            ? 'text-[#1F4D5A]'
+                            : 'text-[#0F1F2B]'
                       }`}
                     >
                       {isPositive ? '+' : '-'}
@@ -215,7 +215,7 @@ export default function TransactionsScreen({ onEditTx }) {
                   <button
                     type="button"
                     onClick={() => onEditTx(tx)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-orange-900 hover:bg-orange-50/80"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F1F2B] hover:bg-[#D9F1EF]/70"
                     aria-label="Edit transaction"
                   >
                     <Pencil className="w-3.5 h-3.5" />
