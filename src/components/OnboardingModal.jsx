@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Sparkles, CheckCircle2 } from 'lucide-react';
+import { Sparkles, CheckCircle2, Calendar } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
-import { CURRENCY_CONFIG } from '../utils/format';
+import { CURRENCY_CONFIG, getBudgetPeriod } from '../utils/format';
+import CycleCalendarPicker from './CycleCalendarPicker';
 
 export default function OnboardingModal() {
   const { state, completeOnboarding } = useFinance();
+  const defaultPeriod = getBudgetPeriod(new Date(), state.profile.budget_start_day || 14);
   const [form, setForm] = useState({
     name: state.profile.name || '',
     monthly_income: state.profile.monthly_income || '',
@@ -13,7 +15,11 @@ export default function OnboardingModal() {
     daily_budget: state.profile.daily_budget || '',
     currency: state.profile.currency || 'INR',
     budget_start_day: state.profile.budget_start_day || 14,
+    cycle_mode: 'recurring',
+    cycle_start_date: defaultPeriod.startISO,
+    cycle_end_date: defaultPeriod.endISO,
   });
+  const [showCalendar, setShowCalendar] = useState(false);
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e) {
@@ -28,6 +34,8 @@ export default function OnboardingModal() {
         daily_budget: Number(form.daily_budget) || 0,
         currency: form.currency,
         budget_start_day: Math.max(1, Math.min(31, Number(form.budget_start_day) || 14)),
+        cycle_start_date: form.cycle_mode === 'custom' ? form.cycle_start_date : null,
+        cycle_end_date: form.cycle_mode === 'custom' ? form.cycle_end_date : null,
       });
     } finally {
       setSaving(false);
@@ -76,18 +84,64 @@ export default function OnboardingModal() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-600 mb-1">Cycle Start Day (1–31)</label>
-              <input
-                type="number"
-                min={1}
-                max={31}
-                required
-                value={form.budget_start_day}
-                onChange={(e) => setForm({ ...form, budget_start_day: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm focus:outline-none"
-              />
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">
+                Monthly Cycle Start
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowCalendar((v) => !v)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-sm font-semibold text-[#11382B] flex items-center justify-between hover:bg-zinc-100"
+              >
+                <span>
+                  {form.cycle_mode === 'custom'
+                    ? 'Custom Range'
+                    : `Day ${form.budget_start_day}`}
+                </span>
+                <Calendar className="w-4 h-4 text-emerald-700" />
+              </button>
             </div>
           </div>
+
+          {showCalendar && (
+            <div className="space-y-2 animate-fade-up">
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, cycle_mode: 'recurring' })}
+                  className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+                    form.cycle_mode === 'recurring'
+                      ? 'bg-white text-[#11382B] shadow-2xs'
+                      : 'text-zinc-500'
+                  }`}
+                >
+                  Recurring Day
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, cycle_mode: 'custom' })}
+                  className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+                    form.cycle_mode === 'custom'
+                      ? 'bg-white text-[#11382B] shadow-2xs'
+                      : 'text-zinc-500'
+                  }`}
+                >
+                  Custom Dates
+                </button>
+              </div>
+              <CycleCalendarPicker
+                mode={form.cycle_mode}
+                startDay={form.budget_start_day}
+                onSelectStartDay={(day) =>
+                  setForm({ ...form, budget_start_day: day })
+                }
+                customStart={form.cycle_start_date}
+                customEnd={form.cycle_end_date}
+                onSelectCustomRange={(start, end) =>
+                  setForm({ ...form, cycle_start_date: start, cycle_end_date: end })
+                }
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-zinc-600 mb-1">
