@@ -21,7 +21,7 @@ function AppShell() {
 
   if (authLoading || initialHydrationPending) {
     return (
-      <div className="min-h-screen bg-[#F3F4F2] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F6F8FB] flex items-center justify-center">
         <WormLoader />
       </div>
     );

@@ -24,31 +24,31 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-700">Daily Reserve</h1>
+          <h1 className="text-xl font-bold text-slate-800">Daily Reserve</h1>
           <p className="text-xs text-slate-500">
             Saved under daily limit vs. extra used
           </p>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1">
+        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 text-[11px] font-semibold flex items-center gap-1">
           <Calendar className="w-3 h-3" />
           {reserve.daysUnderLimit}/{reserve.totalElapsedDays}d under
         </span>
       </div>
 
       {/* Minimal Net Daily Reserve Card */}
-      <div className="rounded-3xl bg-[#FBFBF9] p-5 border border-slate-200/80 shadow-xs">
+      <div className="rounded-3xl bg-white p-5 border border-slate-200/80 shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-500">
             Net Daily Reserve (This Cycle)
           </span>
-          <span className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
+          <span className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
             <PiggyBank className="w-4 h-4" />
           </span>
         </div>
 
         <p
           className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1.5 ${
-            reserve.netReserve < 0 ? 'text-rose-500' : 'text-slate-700'
+            reserve.netReserve < 0 ? 'text-rose-500' : 'text-slate-800'
           }`}
         >
           {formatCurrency(reserve.netReserve, currency)}
@@ -59,7 +59,7 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
             <p className="text-[11px] text-slate-500">
               Saved ({reserve.daysUnderLimit} {reserve.daysUnderLimit === 1 ? 'day' : 'days'})
             </p>
-            <p className="text-sm font-bold tabular-nums text-slate-700 mt-0.5">
+            <p className="text-sm font-bold tabular-nums text-emerald-600 mt-0.5">
               +{formatCurrency(reserve.totalSaved, currency)}
             </p>
           </div>
@@ -69,7 +69,7 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
             </p>
             <p
               className={`text-sm font-bold tabular-nums mt-0.5 ${
-                reserve.totalExtraUsed > 0 ? 'text-rose-500' : 'text-slate-700'
+                reserve.totalExtraUsed > 0 ? 'text-rose-500' : 'text-slate-800'
               }`}
             >
               {reserve.totalExtraUsed > 0
@@ -89,15 +89,15 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
       </div>
 
       {reserve.dailyBudget <= 0 ? (
-        <div className="bg-[#FBFBF9] rounded-3xl p-6 border border-slate-200/80 text-center space-y-3">
-          <p className="text-sm font-bold text-slate-700">Set a Daily Limit First</p>
+        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 text-center space-y-3">
+          <p className="text-sm font-bold text-slate-800">Set a Daily Limit First</p>
           <p className="text-xs text-slate-500">
             Add your daily budget in Settings to track daily savings and extra usage.
           </p>
           <button
             type="button"
             onClick={() => onNavigate('profile')}
-            className="px-4 py-2.5 rounded-full bg-[#5B7083] text-[#FBFBF9] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-full bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             Go to Settings <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -108,7 +108,7 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
             <button
               type="button"
               onClick={() => onOpenAddTx('savings_transfer')}
-              className="w-full py-3 px-4 rounded-2xl bg-[#5B7083] hover:bg-[#4A5D6E] text-[#FBFBF9] text-xs font-semibold flex items-center justify-center gap-2 transition"
+              className="w-full py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition"
             >
               <PiggyBank className="w-4 h-4" />
               Move Reserve to a Goal
@@ -127,7 +127,7 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
                 type="button"
                 onClick={() => setFilter(tab.id)}
                 className={`py-2 rounded-xl text-xs font-semibold transition ${
-                  filter === tab.id ? 'bg-[#FBFBF9] text-slate-700 shadow-2xs' : 'text-slate-500'
+                  filter === tab.id ? 'bg-white text-slate-800 shadow-2xs' : 'text-slate-500'
                 }`}
               >
                 {tab.label}
@@ -136,9 +136,9 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
           </div>
 
           {/* Day-by-Day Breakdown */}
-          <div className="bg-[#FBFBF9] rounded-3xl p-4.5 border border-slate-200/80">
+          <div className="bg-white rounded-3xl p-4.5 border border-slate-200/80">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold text-slate-700">Daily Breakdown</h2>
+              <h2 className="text-sm font-bold text-slate-800">Daily Breakdown</h2>
               <span className="text-[11px] font-medium text-slate-500">
                 Limit: {formatCurrency(reserve.dailyBudget, currency)}/day
               </span>
@@ -155,7 +155,7 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                           day.overspent > 0
                             ? 'bg-rose-50 text-rose-500'
-                            : 'bg-slate-100 text-slate-700'
+                            : 'bg-emerald-50 text-emerald-600'
                         }`}
                       >
                         {day.overspent > 0 ? (
@@ -165,7 +165,7 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-700">
+                        <p className="text-xs font-bold text-slate-800">
                           {day.isToday ? 'Today' : formatDateDDMMYYYY(day.date)}
                         </p>
                         <p className="text-[11px] text-slate-500">
@@ -176,7 +176,7 @@ export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
 
                     <div className="text-right shrink-0">
                       {day.saved > 0 ? (
-                        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold tabular-nums">
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold tabular-nums">
                           +{formatCurrency(day.saved, currency)} saved
                         </span>
                       ) : day.overspent > 0 ? (

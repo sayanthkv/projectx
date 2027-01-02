@@ -26,29 +26,29 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   return (
-    <div className="min-h-screen bg-[#EAECE9] flex justify-center overflow-x-hidden">
-      <div className="w-full max-w-md min-h-screen bg-[#F3F4F2] sm:shadow-xl sm:shadow-slate-500/5 flex flex-col relative overflow-x-hidden">
-        {/* Minimal Header */}
-        <header className="sticky top-0 z-30 bg-[#F3F4F2]/90 backdrop-blur-lg border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-screen bg-[#EEF2F7] flex justify-center overflow-x-hidden">
+      <div className="w-full max-w-md min-h-screen bg-[#F6F8FB] sm:shadow-xl sm:shadow-slate-900/5 flex flex-col relative overflow-x-hidden">
+        {/* Clean Light Header */}
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-lg border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img
               src="/icon-192.png"
               alt="Project X"
               className="w-8 h-8 rounded-xl shadow-xs"
             />
-            <span className="font-display font-bold text-base text-slate-700 tracking-tight">
+            <span className="font-display font-bold text-base text-slate-800 tracking-tight">
               Project X
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             {(isSyncing || isHydrating) && (
-              <div className="px-2.5 py-1 rounded-full bg-slate-100 flex items-center">
+              <div className="px-2.5 py-1 rounded-full bg-blue-50 flex items-center">
                 <WormLoader compact />
               </div>
             )}
             {!isOnline && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">
                 <WifiOff className="w-3 h-3" /> Offline
               </span>
             )}
@@ -56,7 +56,7 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
               <button
                 type="button"
                 onClick={syncNow}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold"
               >
                 <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
                 Sync ({pendingSyncCount})
@@ -70,8 +70,8 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
           <div
             className={`fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold shadow-lg max-w-[90vw] truncate ${
               toast.type === 'error'
-                ? 'bg-rose-500 text-[#FBFBF9]'
-                : 'bg-[#5B7083] text-[#FBFBF9]'
+                ? 'bg-rose-500 text-white'
+                : 'bg-slate-800 text-white'
             }`}
           >
             {toast.message}
@@ -88,7 +88,7 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
           type="button"
           onClick={() => onOpenAddTx('expense')}
           aria-label="Add Transaction"
-          className="fixed bottom-24 right-4 sm:right-[calc(50%-13rem+1.25rem)] z-30 w-13 h-13 rounded-full bg-[#5B7083] hover:bg-[#4A5D6E] text-[#FBFBF9] shadow-lg shadow-slate-500/30 flex items-center justify-center transition-transform duration-200 hover:scale-110 active:scale-95"
+          className="fixed bottom-24 right-4 sm:right-[calc(50%-13rem+1.25rem)] z-30 w-13 h-13 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/30 flex items-center justify-center transition-transform duration-200 hover:scale-110 active:scale-95"
         >
           <Plus className="w-6 h-6" />
         </button>
@@ -97,7 +97,7 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
         <div className="fixed bottom-3 left-0 right-0 z-30 flex justify-center px-3 pointer-events-none pb-safe">
           <nav
             onMouseLeave={() => setHoveredIdx(null)}
-            className="pointer-events-auto w-full max-w-[26rem] bg-[#FBFBF9]/95 backdrop-blur-xl border border-slate-200/80 shadow-xl shadow-slate-500/10 rounded-full px-1.5 py-1.5 flex items-center justify-around"
+            className="pointer-events-auto w-full max-w-[26rem] bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-xl shadow-slate-900/10 rounded-full px-1.5 py-1.5 flex items-center justify-around"
           >
             {NAV_ITEMS.map((item, idx) => {
               const Icon = item.icon;
@@ -123,15 +123,15 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
                       active
-                        ? 'bg-[#5B7083] text-[#FBFBF9] shadow-md shadow-slate-500/30 animate-bubble-pop'
-                        : 'text-slate-500 hover:text-slate-700 hover:bg-[#EAECE9]'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 animate-bubble-pop'
+                        : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50/70'
                     }`}
                   >
                     <Icon className={`w-4.5 h-4.5 ${active ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
                   </div>
                   <span
                     className={`text-[10px] mt-0.5 ${
-                      active ? 'font-bold text-slate-700' : 'font-medium text-slate-500'
+                      active ? 'font-bold text-blue-600' : 'font-medium text-slate-400'
                     }`}
                   >
                     {item.label}

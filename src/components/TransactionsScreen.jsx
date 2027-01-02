@@ -5,17 +5,17 @@ import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
 import { getCategoryIcon } from '../utils/icons';
 
-const MINIMAL_CHART_COLORS = [
-  '#5B7083',
-  '#7C90A0',
-  '#94A3B8',
-  '#8FA39B',
-  '#A59CB0',
-  '#B59E9A',
-  '#8E9AAF',
-  '#A9B4C2',
-  '#99A89E',
-  '#CBD5E1',
+const CHART_COLORS = [
+  '#3B82F6', // blue
+  '#10B981', // emerald
+  '#F59E0B', // amber
+  '#8B5CF6', // violet
+  '#F43F5E', // rose
+  '#06B6D4', // cyan
+  '#EC4899', // pink
+  '#6366F1', // indigo
+  '#84CC16', // lime
+  '#64748B', // slate
 ];
 
 export default function TransactionsScreen({ onEditTx }) {
@@ -64,14 +64,14 @@ export default function TransactionsScreen({ onEditTx }) {
           name,
           value,
           pct: grandTotal > 0 ? Math.round((value / grandTotal) * 100) : 0,
-          color: MINIMAL_CHART_COLORS[idx % MINIMAL_CHART_COLORS.length],
+          color: CHART_COLORS[idx % CHART_COLORS.length],
         })),
     };
   }, [filtered, typeFilter]);
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold text-slate-700">Activity</h1>
+      <h1 className="text-xl font-bold text-slate-800">Activity</h1>
 
       <div className="relative">
         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -80,11 +80,11 @@ export default function TransactionsScreen({ onEditTx }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search transactions..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#FBFBF9] border border-slate-200/80 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"
+          className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200/80 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/50 rounded-2xl">
+      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/60 rounded-2xl">
         {[
           { id: 'all', label: 'All' },
           { id: 'expense', label: 'Expenses' },
@@ -96,8 +96,8 @@ export default function TransactionsScreen({ onEditTx }) {
             onClick={() => setTypeFilter(pill.id)}
             className={`py-2 rounded-xl text-xs font-semibold transition ${
               typeFilter === pill.id
-                ? 'bg-[#5B7083] text-[#FBFBF9] shadow-2xs'
-                : 'text-slate-600'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-800'
             }`}
           >
             {pill.label}
@@ -106,12 +106,12 @@ export default function TransactionsScreen({ onEditTx }) {
       </div>
 
       {/* Category Breakdown Pie Chart */}
-      <div className="bg-[#FBFBF9] rounded-3xl p-4 border border-slate-200/80">
+      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
             {categoryData.targetType === 'income' ? 'Income by Category' : 'Spending by Category'}
           </h2>
-          <span className="text-xs font-bold tabular-nums text-slate-600">
+          <span className="text-xs font-bold tabular-nums text-slate-800">
             {formatCurrency(categoryData.grandTotal, currency)}
           </span>
         </div>
@@ -143,11 +143,11 @@ export default function TransactionsScreen({ onEditTx }) {
                   <Tooltip
                     formatter={(val) => formatCurrency(val, currency)}
                     contentStyle={{
-                      backgroundColor: '#FBFBF9',
+                      backgroundColor: '#FFFFFF',
                       borderColor: '#E2E8F0',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: '#475569',
+                      color: '#1E293B',
                     }}
                   />
                 </PieChart>
@@ -164,7 +164,7 @@ export default function TransactionsScreen({ onEditTx }) {
                     />
                     <span className="text-slate-600 font-medium truncate">{c.name}</span>
                   </div>
-                  <span className="text-slate-700 font-semibold tabular-nums shrink-0">
+                  <span className="text-slate-800 font-semibold tabular-nums shrink-0">
                     {c.pct}% • {formatCurrency(c.value, currency)}
                   </span>
                 </div>
@@ -177,25 +177,33 @@ export default function TransactionsScreen({ onEditTx }) {
       {/* Transactions List */}
       <div className="space-y-2">
         {filtered.length === 0 ? (
-          <div className="bg-[#FBFBF9] rounded-3xl p-8 text-center border border-slate-200/80">
+          <div className="bg-white rounded-3xl p-8 text-center border border-slate-200/80">
             <p className="text-sm font-semibold text-slate-700">No transactions found</p>
             <p className="text-xs text-slate-400 mt-1">Tap + below to record one.</p>
           </div>
         ) : (
           filtered.map((tx) => {
             const Icon = getCategoryIcon(tx.category);
-            const isPositive = tx.type === 'income' || tx.type === 'savings_withdrawal';
+            const isIncome = tx.type === 'income' || tx.type === 'savings_withdrawal';
             return (
               <div
                 key={tx.id}
-                className="bg-[#FBFBF9] rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between gap-3"
+                className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-slate-200/60 text-slate-600 flex items-center justify-center shrink-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      isIncome
+                        ? 'bg-emerald-50 text-emerald-600'
+                        : tx.type === 'savings_transfer'
+                          ? 'bg-blue-50 text-blue-600'
+                          : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-700 truncate">{tx.description}</p>
+                    <p className="text-xs font-bold text-slate-800 truncate">{tx.description}</p>
                     <p className="text-[11px] text-slate-400">
                       {tx.category} • {formatDateDDMMYYYY(tx.date)}
                     </p>
@@ -205,16 +213,16 @@ export default function TransactionsScreen({ onEditTx }) {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span
                     className={`text-xs font-bold tabular-nums mr-1 ${
-                      isPositive ? 'text-slate-600' : 'text-slate-700'
+                      isIncome ? 'text-emerald-600' : 'text-slate-800'
                     }`}
                   >
-                    {isPositive ? '+' : '-'}
+                    {isIncome ? '+' : '-'}
                     {formatCurrency(tx.amount, currency)}
                   </span>
                   <button
                     type="button"
                     onClick={() => onEditTx(tx)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50"
                     aria-label="Edit transaction"
                   >
                     <Pencil className="w-3.5 h-3.5" />
