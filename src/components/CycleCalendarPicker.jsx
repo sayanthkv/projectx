@@ -85,22 +85,22 @@ export default function CycleCalendarPicker({
   }
 
   return (
-    <div className="p-3 rounded-2xl bg-[#FAFAF9] border border-slate-200/80/80 space-y-2.5">
+    <div className="p-3 rounded-2xl bg-[#F3F4F2] border border-slate-200/80/80 space-y-2.5">
       {mode === 'custom' ? (
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={prevMonth}
-            className="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-[#FAFAF9]"
+            className="w-7 h-7 rounded-lg bg-[#FBFBF9] border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-[#F3F4F2]"
             aria-label="Previous month"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-bold text-slate-800">{monthLabel}</span>
+          <span className="text-xs font-bold text-slate-700">{monthLabel}</span>
           <button
             type="button"
             onClick={nextMonth}
-            className="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-[#FAFAF9]"
+            className="w-7 h-7 rounded-lg bg-[#FBFBF9] border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-[#F3F4F2]"
             aria-label="Next month"
           >
             <ChevronRight className="w-4 h-4" />
@@ -108,10 +108,10 @@ export default function CycleCalendarPicker({
         </div>
       ) : (
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold text-slate-800">
+          <span className="text-[11px] font-bold text-slate-700">
             Tap cycle start day (every month)
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
             Day {startDay}
           </span>
         </div>
@@ -151,10 +151,10 @@ export default function CycleCalendarPicker({
               onClick={() => handleDayClick(cell)}
               className={`h-8 rounded-xl text-xs font-semibold transition ${
                 isSelectedRecurring || isStart || isEnd
-                  ? 'bg-slate-700 text-white shadow-2xs'
+                  ? 'bg-[#5B7083] text-[#FBFBF9] shadow-2xs'
                   : isInRange
-                    ? 'bg-slate-100 text-slate-800'
-                    : 'bg-white border border-slate-200/70 text-slate-600 hover:bg-slate-100'
+                    ? 'bg-slate-100 text-slate-700'
+                    : 'bg-[#FBFBF9] border border-slate-200/70 text-slate-600 hover:bg-slate-100'
               }`}
             >
               {cell.day}

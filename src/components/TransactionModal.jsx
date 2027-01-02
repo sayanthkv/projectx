@@ -111,10 +111,10 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/20 backdrop-blur-xs flex items-end sm:items-center justify-center">
-      <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-[#7C90A0]/20 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div className="bg-[#FBFBF9] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-slate-800">
+          <h2 className="text-lg font-bold text-slate-700">
             {editTx ? 'Edit Transaction' : 'New Transaction'}
           </h2>
           <button
@@ -143,8 +143,8 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 }}
                 className={`py-2 text-xs font-semibold rounded-xl transition ${
                   type === tab.id
-                    ? 'bg-slate-700 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-800'
+                    ? 'bg-[#5B7083] text-[#FBFBF9] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-700'
                 }`}
               >
                 {tab.label}
@@ -164,7 +164,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00 (negative allowed)"
-              className="w-full px-4 py-3 rounded-2xl bg-[#FAFAF9] border border-slate-200/80 text-2xl font-bold tabular-nums text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400/30"
+              className="w-full px-4 py-3 rounded-2xl bg-[#F3F4F2] border border-slate-200/80 text-2xl font-bold tabular-nums text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400/30"
             />
           </div>
 
@@ -179,7 +179,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 <select
                   value={goalId}
                   onChange={(e) => setGoalId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-sm focus:outline-none"
                 >
                   {state.savings_goals.map((g) => (
                     <option key={g.id} value={g.id}>
@@ -211,12 +211,12 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                     value={newCat}
                     onChange={(e) => setNewCat(e.target.value)}
                     placeholder="New category name"
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs focus:outline-none"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomCat}
-                    className="px-3 py-2 rounded-xl bg-slate-600 text-white text-xs font-semibold"
+                    className="px-3 py-2 rounded-xl bg-[#7C90A0] text-[#FBFBF9] text-xs font-semibold"
                   >
                     <Check className="w-4 h-4" />
                   </button>
@@ -231,8 +231,8 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                     onClick={() => setCategory(cat)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
                       category === cat
-                        ? 'bg-slate-700 text-white border-[#1F4D5A]'
-                        : 'bg-[#FAFAF9] text-slate-600 border-slate-200/80 hover:bg-slate-100'
+                        ? 'bg-[#5B7083] text-[#FBFBF9] border-[#1F4D5A]'
+                        : 'bg-[#F3F4F2] text-slate-600 border-slate-200/80 hover:bg-slate-100'
                     }`}
                   >
                     {cat}
@@ -251,7 +251,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={type === 'savings_transfer' ? 'Optional note' : 'e.g. Lunch, Uber'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-sm focus:outline-none"
               />
             </div>
             <div>
@@ -261,7 +261,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-sm focus:outline-none"
               />
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add extra context..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-sm focus:outline-none"
             />
           </div>
 
@@ -286,7 +286,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-semibold text-sm transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl bg-[#5B7083] hover:bg-[#4A5D6E] text-[#FBFBF9] font-semibold text-sm transition disabled:opacity-60"
           >
             {submitting
               ? 'Saving...'

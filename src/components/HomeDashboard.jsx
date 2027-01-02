@@ -39,7 +39,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-slate-500 font-medium">Hi, {state.profile.name || 'Sayanth'}</p>
-          <h1 className="text-xl font-bold text-slate-800">Overview</h1>
+          <h1 className="text-xl font-bold text-slate-700">Overview</h1>
         </div>
         <button
           type="button"
@@ -53,11 +53,11 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       </div>
 
       {/* Main Balance Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-white via-slate-50/70 to-white p-5 border border-slate-200/80 shadow-xs">
+      <div className="rounded-3xl bg-gradient-to-br from-[#FBFBF9] via-slate-50/70 to-[#FBFBF9] p-5 border border-slate-200/80 shadow-xs">
         <p className="text-xs font-semibold text-slate-700">Available Balance (After Goals)</p>
         <p
           className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1 ${
-            balances.availableBalance < 0 ? 'text-rose-600' : 'text-slate-800'
+            balances.availableBalance < 0 ? 'text-rose-500' : 'text-slate-700'
           }`}
         >
           {formatCurrency(balances.availableBalance, currency)}
@@ -66,7 +66,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-slate-100">
           <div>
             <p className="text-[11px] text-slate-500">Total Account</p>
-            <p className="text-sm font-bold tabular-nums text-slate-800 mt-0.5">
+            <p className="text-sm font-bold tabular-nums text-slate-700 mt-0.5">
               {formatCurrency(balances.totalAccountBalance, currency)}
             </p>
           </div>
@@ -84,9 +84,9 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         <button
           type="button"
           onClick={() => onOpenAddTx('expense')}
-          className="py-3 px-4 rounded-2xl bg-white border border-slate-200/80 text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-slate-50 active:scale-98 transition"
+          className="py-3 px-4 rounded-2xl bg-[#FBFBF9] border border-slate-200/80 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-slate-50 active:scale-98 transition"
         >
-          <span className="w-7 h-7 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center">
+          <span className="w-7 h-7 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
             <ArrowUpRight className="w-4 h-4" />
           </span>
           Add Expense
@@ -94,7 +94,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         <button
           type="button"
           onClick={() => onOpenAddTx('income')}
-          className="py-3 px-4 rounded-2xl bg-white border border-slate-200/80 text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-slate-50 active:scale-98 transition"
+          className="py-3 px-4 rounded-2xl bg-[#FBFBF9] border border-slate-200/80 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-slate-50 active:scale-98 transition"
         >
           <span className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
             <ArrowDownLeft className="w-4 h-4" />
@@ -104,9 +104,9 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       </div>
 
       {/* Simple Today & Monthly Budget Card */}
-      <div className="bg-white rounded-3xl p-4.5 border border-slate-200/80 space-y-4">
+      <div className="bg-[#FBFBF9] rounded-3xl p-4.5 border border-slate-200/80 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-800">Budgets</h2>
+          <h2 className="text-sm font-bold text-slate-700">Budgets</h2>
           <button
             type="button"
             onClick={() => onNavigate('profile')}
@@ -120,7 +120,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700">Today</span>
-            <span className="tabular-nums text-slate-800 font-bold">
+            <span className="tabular-nums text-slate-700 font-bold">
               {formatCurrency(smartBudget.spentToday, currency)}{' '}
               <span className="font-normal text-slate-500">
                 / {formatCurrency(smartBudget.todayDailyBudget, currency)}
@@ -130,14 +130,14 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
           <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                smartBudget.todayRemaining < 0 ? 'bg-rose-500' : 'bg-slate-600'
+                smartBudget.todayRemaining < 0 ? 'bg-rose-500' : 'bg-[#7C90A0]'
               }`}
               style={{ width: `${dailyPct}%` }}
             />
           </div>
           <p
             className={`text-[11px] font-medium tabular-nums ${
-              smartBudget.todayRemaining >= 0 ? 'text-slate-500' : 'text-rose-600'
+              smartBudget.todayRemaining >= 0 ? 'text-slate-500' : 'text-rose-500'
             }`}
           >
             {smartBudget.todayRemaining >= 0
@@ -157,7 +157,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
               </span>
               <span
                 className={`font-bold tabular-nums ${
-                  dailySavings.netReserve >= 0 ? 'text-slate-800' : 'text-rose-600'
+                  dailySavings.netReserve >= 0 ? 'text-slate-700' : 'text-rose-500'
                 }`}
               >
                 {dailySavings.netReserve >= 0 ? '+' : ''}
@@ -173,7 +173,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
             <span className="font-semibold text-slate-700">
               Monthly ({smartBudget.period.remainingDays}d left)
             </span>
-            <span className="tabular-nums text-slate-800 font-bold">
+            <span className="tabular-nums text-slate-700 font-bold">
               {formatCurrency(smartBudget.monthlySpent, currency)}{' '}
               <span className="font-normal text-slate-500">
                 / {formatCurrency(smartBudget.monthlyBudget, currency)}
@@ -183,14 +183,14 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
           <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                smartBudget.monthlyRemaining < 0 ? 'bg-rose-500' : 'bg-slate-700'
+                smartBudget.monthlyRemaining < 0 ? 'bg-rose-500' : 'bg-[#5B7083]'
               }`}
               style={{ width: `${monthlyPct}%` }}
             />
           </div>
           <p
             className={`text-[11px] font-medium tabular-nums ${
-              smartBudget.monthlyRemaining >= 0 ? 'text-slate-500' : 'text-rose-600'
+              smartBudget.monthlyRemaining >= 0 ? 'text-slate-500' : 'text-rose-500'
             }`}
           >
             {smartBudget.monthlyRemaining >= 0
@@ -201,9 +201,9 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
       </div>
 
       {/* Recent Activity */}
-      <div className="bg-white rounded-3xl p-4.5 border border-slate-200/80">
+      <div className="bg-[#FBFBF9] rounded-3xl p-4.5 border border-slate-200/80">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-slate-800">Recent Activity</h2>
+          <h2 className="text-sm font-bold text-slate-700">Recent Activity</h2>
           <button
             type="button"
             onClick={() => onNavigate('transactions')}
@@ -229,7 +229,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-800 truncate">
+                      <p className="text-xs font-semibold text-slate-700 truncate">
                         {tx.description}
                       </p>
                       <p className="text-[11px] text-slate-500">
@@ -239,7 +239,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
                   </div>
                   <p
                     className={`text-xs font-bold tabular-nums shrink-0 ${
-                      isPositive ? 'text-slate-700' : 'text-slate-800'
+                      isPositive ? 'text-slate-700' : 'text-slate-700'
                     }`}
                   >
                     {isPositive ? '+' : '-'}

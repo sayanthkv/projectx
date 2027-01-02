@@ -25,26 +25,26 @@ export default function AuthScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
+    <div className="min-h-screen bg-[#F3F4F2] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
       <div className="mb-8 text-center">
         <img
           src="/icon.svg"
           alt="Project X"
           className="inline-block w-14 h-14 rounded-2xl shadow-lg shadow-amber-950/15 mb-4"
         />
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-800">Project X</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-700">Project X</h1>
         <p className="text-sm text-slate-500 mt-1.5">
           Personal finance, custom monthly cycles & savings.
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
+      <div className="bg-[#FBFBF9] rounded-3xl p-6 shadow-sm border border-slate-200/70">
         <div className="flex items-center gap-2 mb-5">
-          <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-800">Private Access</h2>
+            <h2 className="text-base font-bold text-slate-700">Private Access</h2>
             <p className="text-[11px] text-slate-500">Sign in with your personal credentials.</p>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function AuthScreen() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="w-full px-4 py-3 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-500"
+              className="w-full px-4 py-3 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-500"
             />
           </div>
 
@@ -71,7 +71,7 @@ export default function AuthScreen() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 pr-11 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-500"
+                className="w-full px-4 py-3 pr-11 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-500"
               />
               <button
                 type="button"
@@ -93,7 +93,7 @@ export default function AuthScreen() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl bg-[#5B7083] hover:bg-[#4A5D6E] text-[#FBFBF9] font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
             {loading ? (
               <>

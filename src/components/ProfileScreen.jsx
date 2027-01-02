@@ -62,16 +62,16 @@ export default function ProfileScreen() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-slate-800">Settings</h1>
+        <h1 className="text-xl font-bold text-slate-700">Settings</h1>
         <p className="text-xs text-slate-500">{user?.email || 'Personal Account'}</p>
       </div>
 
       {/* Budget, Balance & Cycle Settings */}
       <form
         onSubmit={handleSaveSettings}
-        className="bg-white rounded-3xl p-4.5 border border-slate-200/80 space-y-3"
+        className="bg-[#FBFBF9] rounded-3xl p-4.5 border border-slate-200/80 space-y-3"
       >
-        <h2 className="text-sm font-bold text-slate-800">Budget & Account Setup</h2>
+        <h2 className="text-sm font-bold text-slate-700">Budget & Account Setup</h2>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
@@ -80,7 +80,7 @@ export default function ProfileScreen() {
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs font-medium text-slate-800"
+              className="w-full px-3 py-2 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs font-medium text-slate-700"
             />
           </div>
           <div>
@@ -88,7 +88,7 @@ export default function ProfileScreen() {
             <select
               value={form.currency}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs text-slate-800"
+              className="w-full px-3 py-2 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs text-slate-700"
             >
               {Object.entries(CURRENCY_CONFIG).map(([code, cfg]) => (
                 <option key={code} value={code}>
@@ -109,7 +109,7 @@ export default function ProfileScreen() {
               step="0.01"
               value={form.opening_balance}
               onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-800"
+              className="w-full px-3 py-2 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-700"
             />
           </div>
           <div>
@@ -121,7 +121,7 @@ export default function ProfileScreen() {
               step="0.01"
               value={form.monthly_income}
               onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-800"
+              className="w-full px-3 py-2 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-700"
             />
           </div>
           <div>
@@ -133,7 +133,7 @@ export default function ProfileScreen() {
               step="0.01"
               value={form.monthly_budget}
               onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-800"
+              className="w-full px-3 py-2 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-700"
             />
           </div>
           <div>
@@ -145,7 +145,7 @@ export default function ProfileScreen() {
               step="0.01"
               value={form.daily_budget}
               onChange={(e) => setForm({ ...form, daily_budget: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-800"
+              className="w-full px-3 py-2 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs font-bold tabular-nums text-slate-700"
             />
           </div>
         </div>
@@ -157,7 +157,7 @@ export default function ProfileScreen() {
           <button
             type="button"
             onClick={() => setShowCalendar((v) => !v)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-xs font-semibold text-slate-800 flex items-center justify-between"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-xs font-semibold text-slate-700 flex items-center justify-between"
           >
             <span>
               {form.cycle_mode === 'custom'
@@ -175,7 +175,7 @@ export default function ProfileScreen() {
                 type="button"
                 onClick={() => setForm({ ...form, cycle_mode: 'recurring' })}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition ${
-                  form.cycle_mode === 'recurring' ? 'bg-white text-slate-800' : 'text-slate-700'
+                  form.cycle_mode === 'recurring' ? 'bg-[#FBFBF9] text-slate-700' : 'text-slate-700'
                 }`}
               >
                 Recurring Day
@@ -184,7 +184,7 @@ export default function ProfileScreen() {
                 type="button"
                 onClick={() => setForm({ ...form, cycle_mode: 'custom' })}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition ${
-                  form.cycle_mode === 'custom' ? 'bg-white text-slate-800' : 'text-slate-700'
+                  form.cycle_mode === 'custom' ? 'bg-[#FBFBF9] text-slate-700' : 'text-slate-700'
                 }`}
               >
                 Custom Dates
@@ -205,14 +205,14 @@ export default function ProfileScreen() {
 
         <button
           type="submit"
-          className="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+          className="w-full py-3 rounded-xl bg-[#5B7083] hover:bg-[#4A5D6E] text-[#FBFBF9] text-xs font-semibold flex items-center justify-center gap-1.5"
         >
           <CheckCircle2 className="w-4 h-4" /> Save Changes
         </button>
       </form>
 
       {/* Sync & Export */}
-      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 grid grid-cols-2 gap-2.5">
+      <div className="bg-[#FBFBF9] rounded-3xl p-4 border border-slate-200/80 grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={syncNow}
@@ -230,7 +230,7 @@ export default function ProfileScreen() {
               `project-x-${smartBudget.period.startISO}.csv`
             )
           }
-          className="py-2.5 px-3 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5"
+          className="py-2.5 px-3 rounded-xl bg-[#F3F4F2] border border-slate-200/80 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5" /> Export CSV
         </button>
@@ -242,13 +242,13 @@ export default function ProfileScreen() {
           <button
             type="button"
             onClick={() => setConfirmClear(true)}
-            className="w-full py-3 rounded-2xl bg-white border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-2xl bg-[#FBFBF9] border border-rose-200 text-rose-500 text-xs font-semibold flex items-center justify-center gap-2"
           >
             <RotateCcw className="w-4 h-4" /> Delete All Data & Start Fresh
           </button>
         ) : (
           <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
-            <p className="text-xs font-semibold text-rose-800 text-center">
+            <p className="text-xs font-semibold text-rose-600 text-center">
               Delete all transactions, budgets, and goals?
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -258,14 +258,14 @@ export default function ProfileScreen() {
                   await clearAllData();
                   setConfirmClear(false);
                 }}
-                className="py-2 rounded-xl bg-rose-600 text-white text-xs font-bold"
+                className="py-2 rounded-xl bg-rose-500 text-[#FBFBF9] text-xs font-bold"
               >
                 Yes, Delete All
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="py-2 rounded-xl bg-white border border-rose-200 text-slate-800 text-xs font-semibold"
+                className="py-2 rounded-xl bg-[#FBFBF9] border border-rose-200 text-slate-700 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -276,7 +276,7 @@ export default function ProfileScreen() {
         <button
           type="button"
           onClick={signOut}
-          className="w-full py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-500 text-xs font-semibold flex items-center justify-center gap-2"
         >
           <LogOut className="w-4 h-4" /> Log Out
         </button>
