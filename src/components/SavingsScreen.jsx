@@ -9,16 +9,22 @@ export default function SavingsScreen({ onNavigate }) {
   const currency = state.profile.currency || 'INR';
   const [filter, setFilter] = useState('all'); // 'all' | 'saved' | 'extra'
   const [sweeping, setSweeping] = useState(false);
+  const [splitSweepModal, setSplitSweepModal] = useState(null); // { primaryGoal, fillAmt, leftover, otherGoals }
 
   const reserve = useMemo(
     () => calculateDailySavings(state.profile, state.transactions, new Date()),
     [state.profile, state.transactions]
   );
 
-  const priorityGoal = useMemo(() => {
-    const ordered = sortGoalsByPriority(state.savings_goals);
-    return ordered.find((g) => Number(g.current_amount) < Number(g.target_amount)) || ordered[0] || null;
-  }, [state.savings_goals]);
+  const orderedGoals = useMemo(
+    () => sortGoalsByPriority(state.savings_goals),
+    [state.savings_goals]
+  );
+
+  const priorityGoal = useMemo(
+    () => orderedGoals.find((g) => Number(g.current_amount) < Number(g.target_amount)) || orderedGoals[0] || null,
+    [orderedGoals]
+  );
 
   const filteredDays = useMemo(() => {
     if (filter === 'saved') return reserve.days.filter((d) => d.saved > 0);
@@ -28,6 +34,25 @@ export default function SavingsScreen({ onNavigate }) {
 
   async function handleOneTapSweep() {
     if (!priorityGoal || reserve.netReserve <= 0 || sweeping) return;
+
+    const goalRemaining = Math.max(
+      0,
+      Number(priorityGoal.target_amount) - Number(priorityGoal.current_amount)
+    );
+    const otherGoals = orderedGoals.filter((g) => g.id !== priorityGoal.id);
+
+    // If sweep exceeds what priority goal needs AND other goals exist, ask where the rest should go
+    if (goalRemaining > 0 && reserve.netReserve > goalRemaining && otherGoals.length > 0) {
+      setSplitSweepModal({
+        primaryGoal: priorityGoal,
+        fillAmt: goalRemaining,
+        leftover: reserve.netReserve - goalRemaining,
+        otherGoals,
+      });
+      return;
+    }
+
+    // Otherwise (fits within goal OR no other goals exist), keep all in the sweep to priorityGoal
     setSweeping(true);
     try {
       await contributeToGoal(
@@ -36,6 +61,40 @@ export default function SavingsScreen({ onNavigate }) {
         'deposit',
         '1-tap Daily Reserve sweep'
       );
+    } finally {
+      setSweeping(false);
+    }
+  }
+
+  async function handleConfirmSplitSweep(restGoalId) {
+    if (!splitSweepModal || sweeping) return;
+    setSweeping(true);
+    try {
+      if (restGoalId === splitSweepModal.primaryGoal.id) {
+        // Keep full amount in primary goal sweep
+        await contributeToGoal(
+          splitSweepModal.primaryGoal.id,
+          splitSweepModal.fillAmt + splitSweepModal.leftover,
+          'deposit',
+          '1-tap Daily Reserve sweep'
+        );
+      } else {
+        await contributeToGoal(
+          splitSweepModal.primaryGoal.id,
+          splitSweepModal.fillAmt,
+          'deposit',
+          'Daily Reserve sweep (goal completed)'
+        );
+        if (restGoalId) {
+          await contributeToGoal(
+            restGoalId,
+            splitSweepModal.leftover,
+            'deposit',
+            'Daily Reserve sweep (overflow)'
+          );
+        }
+      }
+      setSplitSweepModal(null);
     } finally {
       setSweeping(false);
     }
@@ -50,7 +109,7 @@ export default function SavingsScreen({ onNavigate }) {
             Saved under daily limit vs. extra used
           </p>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-900 border border-zinc-200 text-[11px] font-semibold flex items-center gap-1">
+        <span className="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200 text-[11px] font-semibold flex items-center gap-1">
           <Calendar className="w-3 h-3" />
           {reserve.daysUnderLimit}/{reserve.totalElapsedDays}d under
         </span>
@@ -229,6 +288,75 @@ export default function SavingsScreen({ onNavigate }) {
             )}
           </div>
         </>
+      )}
+
+      {/* Split Sweep Overflow Modal */}
+      {splitSweepModal && (
+        <div className="fixed inset-0 z-50 bg-zinc-950/35 backdrop-blur-xs flex items-end sm:items-center justify-center">
+          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-up">
+            <div>
+              <h3 className="text-base font-bold text-zinc-900">
+                Goal Completed — Split Rest?
+              </h3>
+              <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                <span className="font-bold text-zinc-900">
+                  {splitSweepModal.primaryGoal.name}
+                </span>{' '}
+                only needs{' '}
+                <span className="font-bold text-emerald-600">
+                  {formatCurrency(splitSweepModal.fillAmt, currency)}
+                </span>{' '}
+                to reach 100%. Choose where to put the remaining{' '}
+                <span className="font-bold text-sky-600">
+                  {formatCurrency(splitSweepModal.leftover, currency)}
+                </span>
+                :
+              </p>
+            </div>
+
+            <div className="space-y-2 max-h-56 overflow-y-auto">
+              {splitSweepModal.otherGoals.map((g) => {
+                const rem = Math.max(0, Number(g.target_amount) - Number(g.current_amount));
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    disabled={sweeping}
+                    onClick={() => handleConfirmSplitSweep(g.id)}
+                    className="w-full p-3 rounded-2xl bg-[#F5F5F7] hover:bg-sky-50 border border-zinc-200 hover:border-sky-300 flex items-center justify-between text-left transition"
+                  >
+                    <div>
+                      <p className="text-xs font-bold text-zinc-900">{g.name}</p>
+                      <p className="text-[11px] text-zinc-500">
+                        Needs {formatCurrency(rem, currency)}
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[11px] font-semibold">
+                      +{formatCurrency(splitSweepModal.leftover, currency)}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                disabled={sweeping}
+                onClick={() => handleConfirmSplitSweep(splitSweepModal.primaryGoal.id)}
+                className="w-full p-3 rounded-2xl bg-zinc-950 text-white text-xs font-semibold text-center"
+              >
+                Keep all in {splitSweepModal.primaryGoal.name} sweep
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSplitSweepModal(null)}
+              className="w-full py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
