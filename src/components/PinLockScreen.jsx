@@ -23,14 +23,14 @@ export default function PinLockScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7FA] flex flex-col items-center justify-center px-6 py-8">
-      <div className="w-full max-w-xs bg-white rounded-3xl p-6 border border-slate-200/80 shadow-lg text-center space-y-5">
-        <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+    <div className="min-h-screen bg-[#F5F5F7] flex flex-col items-center justify-center px-6 py-8">
+      <div className="w-full max-w-xs bg-white rounded-3xl p-6 border border-zinc-200/80 shadow-lg text-center space-y-5">
+        <div className="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-900 flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-lg font-bold text-slate-900">App Locked</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Enter your 4-digit PIN to continue</p>
+          <h1 className="text-lg font-bold text-zinc-900">App Locked</h1>
+          <p className="text-xs text-zinc-500 mt-0.5">Enter your 4-digit PIN to continue</p>
         </div>
 
         <div className="flex items-center justify-center gap-3 py-1">
@@ -41,8 +41,8 @@ export default function PinLockScreen() {
                 error
                   ? 'bg-rose-500'
                   : pin.length > i
-                    ? 'bg-indigo-600 scale-110'
-                    : 'bg-slate-200'
+                    ? 'bg-zinc-950 scale-110'
+                    : 'bg-zinc-200'
               }`}
             />
           ))}
@@ -56,7 +56,7 @@ export default function PinLockScreen() {
               key={n}
               type="button"
               onClick={() => handleDigit(n)}
-              className="h-12 rounded-2xl bg-[#F7F7FA] hover:bg-indigo-50 text-base font-bold text-slate-800 transition active:scale-95"
+              className="h-12 rounded-2xl bg-[#F5F5F7] hover:bg-zinc-100 text-base font-bold text-zinc-800 transition active:scale-95"
             >
               {n}
             </button>
@@ -72,14 +72,14 @@ export default function PinLockScreen() {
           <button
             type="button"
             onClick={() => handleDigit('0')}
-            className="h-12 rounded-2xl bg-[#F7F7FA] hover:bg-indigo-50 text-base font-bold text-slate-800 transition active:scale-95"
+            className="h-12 rounded-2xl bg-[#F5F5F7] hover:bg-zinc-100 text-base font-bold text-zinc-800 transition active:scale-95"
           >
             0
           </button>
           <button
             type="button"
             onClick={() => setPin((p) => p.slice(0, -1))}
-            className="h-12 rounded-2xl bg-[#F7F7FA] hover:bg-slate-100 text-slate-600 flex items-center justify-center transition"
+            className="h-12 rounded-2xl bg-[#F5F5F7] hover:bg-zinc-100 text-zinc-600 flex items-center justify-center transition"
             aria-label="Backspace"
           >
             <Delete className="w-4 h-4" />

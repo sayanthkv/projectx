@@ -43,38 +43,38 @@ export default function OnboardingModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center gap-2.5 mb-2">
-          <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-zinc-100 text-zinc-900 flex items-center justify-center">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Set up your finances</h2>
-            <p className="text-xs text-slate-500">You can change these anytime in Settings.</p>
+            <h2 className="text-lg font-bold text-zinc-900">Set up your finances</h2>
+            <p className="text-xs text-zinc-500">You can change these anytime in Settings.</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-5">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Your Name</label>
+            <label className="block text-xs font-semibold text-zinc-600 mb-1">Your Name</label>
             <input
               type="text"
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="e.g. Sayanth"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/25"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">Currency</label>
               <select
                 value={form.currency}
                 onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F7F7FA] border border-slate-200 text-sm text-slate-900 focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm text-zinc-900 focus:outline-none"
               >
                 {Object.entries(CURRENCY_CONFIG).map(([code, cfg]) => (
                   <option key={code} value={code}>
@@ -84,34 +84,34 @@ export default function OnboardingModal() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
+              <label className="block text-xs font-semibold text-zinc-600 mb-1">
                 Monthly Cycle Start
               </label>
               <button
                 type="button"
                 onClick={() => setShowCalendar((v) => !v)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] border border-slate-200 text-sm font-semibold text-slate-800 flex items-center justify-between hover:bg-slate-100"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm font-semibold text-zinc-800 flex items-center justify-between hover:bg-zinc-100"
               >
                 <span>
                   {form.cycle_mode === 'custom'
                     ? 'Custom Range'
                     : `Day ${form.budget_start_day}`}
                 </span>
-                <Calendar className="w-4 h-4 text-indigo-600" />
+                <Calendar className="w-4 h-4 text-zinc-900" />
               </button>
             </div>
           </div>
 
           {showCalendar && (
             <div className="space-y-2 animate-fade-up">
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setForm({ ...form, cycle_mode: 'recurring' })}
                   className={`py-1.5 text-xs font-semibold rounded-lg transition ${
                     form.cycle_mode === 'recurring'
-                      ? 'bg-white text-indigo-600 shadow-2xs'
-                      : 'text-slate-500'
+                      ? 'bg-white text-zinc-900 shadow-2xs'
+                      : 'text-zinc-500'
                   }`}
                 >
                   Recurring Day
@@ -121,8 +121,8 @@ export default function OnboardingModal() {
                   onClick={() => setForm({ ...form, cycle_mode: 'custom' })}
                   className={`py-1.5 text-xs font-semibold rounded-lg transition ${
                     form.cycle_mode === 'custom'
-                      ? 'bg-white text-indigo-600 shadow-2xs'
-                      : 'text-slate-500'
+                      ? 'bg-white text-zinc-900 shadow-2xs'
+                      : 'text-zinc-500'
                   }`}
                 >
                   Custom Dates
@@ -144,7 +144,7 @@ export default function OnboardingModal() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-zinc-600 mb-1">
               Initial Available Balance
             </label>
             <input
@@ -154,13 +154,13 @@ export default function OnboardingModal() {
               value={form.opening_balance}
               onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}
               placeholder="e.g. 25000"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] border border-slate-200 text-sm text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm text-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900/25"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Monthly Income</label>
+              <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Monthly Income</label>
               <input
                 type="number"
                 step="0.01"
@@ -168,11 +168,11 @@ export default function OnboardingModal() {
                 value={form.monthly_income}
                 onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
                 placeholder="60000"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F7F7FA] border border-slate-200 text-sm text-slate-900 tabular-nums focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm text-zinc-900 tabular-nums focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Monthly Budget</label>
+              <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Monthly Budget</label>
               <input
                 type="number"
                 step="0.01"
@@ -180,11 +180,11 @@ export default function OnboardingModal() {
                 value={form.monthly_budget}
                 onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
                 placeholder="18000"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F7F7FA] border border-slate-200 text-sm text-slate-900 tabular-nums focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm text-zinc-900 tabular-nums focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Daily Budget</label>
+              <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Daily Budget</label>
               <input
                 type="number"
                 step="0.01"
@@ -192,7 +192,7 @@ export default function OnboardingModal() {
                 value={form.daily_budget}
                 onChange={(e) => setForm({ ...form, daily_budget: e.target.value })}
                 placeholder="600"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F7F7FA] border border-slate-200 text-sm text-slate-900 tabular-nums focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm text-zinc-900 tabular-nums focus:outline-none"
               />
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function OnboardingModal() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
+            className="w-full py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
           >
             <CheckCircle2 className="w-4 h-4" />
             {saving ? 'Saving...' : 'Complete Setup'}

@@ -8,8 +8,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F7F7FA;
-    color: #0F172A;
+    background-color: #F5F5F7;
+    color: #09090B;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
   }
