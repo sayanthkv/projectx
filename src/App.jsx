@@ -16,15 +16,13 @@ function AppShell() {
   const [activeTab, setActiveTab] = useState('home');
   const [txModal, setTxModal] = useState({ open: false, type: 'expense', editTx: null });
 
-  if (authLoading) {
+  const initialHydrationPending =
+    Boolean(user) && isHydrating && state.transactions.length === 0 && !state.profile.onboarding_completed;
+
+  if (authLoading || initialHydrationPending) {
     return (
-      <div className="min-h-screen bg-[#F4FBFA] flex flex-col items-center justify-center gap-5 px-6">
-        <img
-          src="/icon-192.png"
-          alt="Project X"
-          className="w-14 h-14 rounded-2xl shadow-lg shadow-[#1F4D5A]/15 animate-fade-up"
-        />
-        <WormLoader label="Loading Project X..." />
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center">
+        <WormLoader />
       </div>
     );
   }

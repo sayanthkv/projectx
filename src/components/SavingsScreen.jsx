@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PiggyBank, CheckCircle2, AlertCircle, Calendar, ArrowRight } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
@@ -7,137 +7,190 @@ import { calculateDailySavings } from '../utils/finance';
 export default function SavingsScreen({ onNavigate, onOpenAddTx }) {
   const { state } = useFinance();
   const currency = state.profile.currency || 'INR';
+  const [filter, setFilter] = useState('all'); // 'all' | 'saved' | 'extra'
 
-  const dailySavings = useMemo(
+  const reserve = useMemo(
     () => calculateDailySavings(state.profile, state.transactions, new Date()),
     [state.profile, state.transactions]
   );
+
+  const filteredDays = useMemo(() => {
+    if (filter === 'saved') return reserve.days.filter((d) => d.saved > 0);
+    if (filter === 'extra') return reserve.days.filter((d) => d.overspent > 0);
+    return reserve.days;
+  }, [reserve.days, filter]);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#0F1F2B]">Daily Limit Savings</h1>
-          <p className="text-xs text-[#5EA3A3]">
-            Unspent money when you stay under your daily limit
+          <h1 className="text-xl font-bold text-slate-800">Daily Reserve</h1>
+          <p className="text-xs text-slate-500">
+            Saved under daily limit vs. extra used
           </p>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-[#D9F1EF] text-[#1F4D5A] text-[11px] font-semibold flex items-center gap-1">
+        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1">
           <Calendar className="w-3 h-3" />
-          {dailySavings.daysUnderLimit}/{dailySavings.totalElapsedDays}d
+          {reserve.daysUnderLimit}/{reserve.totalElapsedDays}d under
         </span>
       </div>
 
-      {/* Hero Savings Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#D9F1EF] via-[#F4FBFA] to-white p-5 border border-[#5EA3A3]/30 shadow-xs">
+      {/* Minimal Net Daily Reserve Card */}
+      <div className="rounded-3xl bg-white p-5 border border-slate-200/80 shadow-xs">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-[#1F4D5A]">
-            Saved from Daily Limit (This Cycle)
+          <span className="text-xs font-semibold text-slate-500">
+            Net Daily Reserve (This Cycle)
           </span>
-          <span className="w-8 h-8 rounded-full bg-[#1F4D5A] text-white flex items-center justify-center">
+          <span className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
             <PiggyBank className="w-4 h-4" />
           </span>
         </div>
 
-        <p className="text-3xl font-extrabold tracking-tight tabular-nums text-[#0F1F2B] mt-1.5">
-          {formatCurrency(dailySavings.totalSaved, currency)}
+        <p
+          className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1.5 ${
+            reserve.netReserve < 0 ? 'text-rose-600' : 'text-slate-800'
+          }`}
+        >
+          {formatCurrency(reserve.netReserve, currency)}
         </p>
 
-        <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-[#5EA3A3]/25">
+        <div className="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-slate-100">
           <div>
-            <p className="text-[11px] text-[#1F4D5A]/80">Past Days Saved</p>
-            <p className="text-sm font-bold tabular-nums text-[#0F1F2B] mt-0.5">
-              {formatCurrency(dailySavings.completedDaysSaved, currency)}
+            <p className="text-[11px] text-slate-500">
+              Saved ({reserve.daysUnderLimit} {reserve.daysUnderLimit === 1 ? 'day' : 'days'})
+            </p>
+            <p className="text-sm font-bold tabular-nums text-slate-800 mt-0.5">
+              +{formatCurrency(reserve.totalSaved, currency)}
             </p>
           </div>
           <div>
-            <p className="text-[11px] text-[#1F4D5A]/80">Today's Unspent Limit</p>
-            <p className="text-sm font-bold tabular-nums text-[#1F4D5A] mt-0.5">
-              {formatCurrency(dailySavings.todaySaved, currency)}
+            <p className="text-[11px] text-slate-500">
+              Used extra ({reserve.daysOverLimit} {reserve.daysOverLimit === 1 ? 'day' : 'days'})
+            </p>
+            <p
+              className={`text-sm font-bold tabular-nums mt-0.5 ${
+                reserve.totalExtraUsed > 0 ? 'text-rose-600' : 'text-slate-700'
+              }`}
+            >
+              {reserve.totalExtraUsed > 0
+                ? `-${formatCurrency(reserve.totalExtraUsed, currency)}`
+                : formatCurrency(0, currency)}
             </p>
           </div>
         </div>
+
+        {reserve.totalExtraUsed > 0 && (
+          <div className="mt-3 px-3 py-2 rounded-xl bg-rose-50/70 border border-rose-100 text-[11px] font-medium text-rose-700">
+            Used <span className="font-bold">{formatCurrency(reserve.totalExtraUsed, currency)}</span> extra from{' '}
+            <span className="font-bold">{reserve.daysOverLimit}</span>{' '}
+            {reserve.daysOverLimit === 1 ? 'day' : 'days'} above your daily limit.
+          </div>
+        )}
       </div>
 
-      {dailySavings.dailyBudget <= 0 ? (
-        <div className="bg-white rounded-3xl p-6 border border-[#D9F1EF] text-center space-y-3">
-          <p className="text-sm font-bold text-[#0F1F2B]">Set a Daily Budget First</p>
-          <p className="text-xs text-[#5EA3A3]">
-            Add your daily spending limit in Settings so Project X can track how much you save each day.
+      {reserve.dailyBudget <= 0 ? (
+        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 text-center space-y-3">
+          <p className="text-sm font-bold text-slate-800">Set a Daily Limit First</p>
+          <p className="text-xs text-slate-500">
+            Add your daily budget in Settings to track daily savings and extra usage.
           </p>
           <button
             type="button"
             onClick={() => onNavigate('profile')}
-            className="px-4 py-2.5 rounded-full bg-[#1F4D5A] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-full bg-slate-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             Go to Settings <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       ) : (
         <>
-          {dailySavings.totalSaved > 0 && state.savings_goals.length > 0 && (
+          {reserve.netReserve > 0 && state.savings_goals.length > 0 && (
             <button
               type="button"
               onClick={() => onOpenAddTx('savings_transfer')}
-              className="w-full py-3 px-4 rounded-2xl bg-[#1F4D5A] hover:bg-[#0F1F2B] text-white text-xs font-semibold flex items-center justify-center gap-2 transition"
+              className="w-full py-3 px-4 rounded-2xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition"
             >
               <PiggyBank className="w-4 h-4" />
-              Move Daily Savings into a Goal
+              Move Reserve to a Goal
             </button>
           )}
 
+          {/* Filter Pills */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-2xl">
+            {[
+              { id: 'all', label: 'All Days' },
+              { id: 'saved', label: 'Saved' },
+              { id: 'extra', label: 'Extra Used' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`py-2 rounded-xl text-xs font-semibold transition ${
+                  filter === tab.id ? 'bg-white text-slate-800 shadow-2xs' : 'text-slate-500'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Day-by-Day Breakdown */}
-          <div className="bg-white rounded-3xl p-4.5 border border-[#D9F1EF]">
+          <div className="bg-white rounded-3xl p-4.5 border border-slate-200/80">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold text-[#0F1F2B]">Daily Breakdown</h2>
-              <span className="text-[11px] font-semibold text-[#5EA3A3]">
-                Limit: {formatCurrency(dailySavings.dailyBudget, currency)}/day
+              <h2 className="text-sm font-bold text-slate-800">Daily Breakdown</h2>
+              <span className="text-[11px] font-medium text-slate-500">
+                Limit: {formatCurrency(reserve.dailyBudget, currency)}/day
               </span>
             </div>
 
-            <div className="divide-y divide-[#D9F1EF]/70">
-              {dailySavings.days.map((day) => (
-                <div key={day.date} className="py-2.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                        day.underLimit
-                          ? 'bg-[#D9F1EF] text-[#1F4D5A]'
-                          : 'bg-rose-50 text-rose-500'
-                      }`}
-                    >
-                      {day.underLimit ? (
-                        <CheckCircle2 className="w-4 h-4" />
+            {filteredDays.length === 0 ? (
+              <p className="text-xs text-slate-400 text-center py-6">No days match this filter.</p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {filteredDays.map((day) => (
+                  <div key={day.date} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                          day.overspent > 0
+                            ? 'bg-rose-50 text-rose-500'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {day.overspent > 0 ? (
+                          <AlertCircle className="w-4 h-4" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800">
+                          {day.isToday ? 'Today' : formatDateDDMMYYYY(day.date)}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Spent {formatCurrency(day.spent, currency)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      {day.saved > 0 ? (
+                        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold tabular-nums">
+                          +{formatCurrency(day.saved, currency)} saved
+                        </span>
+                      ) : day.overspent > 0 ? (
+                        <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[11px] font-semibold tabular-nums">
+                          Used {formatCurrency(day.overspent, currency)} extra
+                        </span>
                       ) : (
-                        <AlertCircle className="w-4 h-4" />
+                        <span className="text-[11px] text-slate-400 font-medium">Exact limit</span>
                       )}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#0F1F2B]">
-                        {day.isToday ? 'Today' : formatDateDDMMYYYY(day.date)}
-                      </p>
-                      <p className="text-[11px] text-[#5EA3A3]">
-                        Spent {formatCurrency(day.spent, currency)}
-                      </p>
-                    </div>
                   </div>
-
-                  <div className="text-right shrink-0">
-                    {day.saved > 0 ? (
-                      <span className="px-2.5 py-1 rounded-full bg-[#D9F1EF]/80 text-[#1F4D5A] text-xs font-bold tabular-nums">
-                        +{formatCurrency(day.saved, currency)} saved
-                      </span>
-                    ) : day.overspent > 0 ? (
-                      <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[11px] font-semibold tabular-nums">
-                        -{formatCurrency(day.overspent, currency)} over
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-[#5EA3A3] font-medium">Exact limit</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}

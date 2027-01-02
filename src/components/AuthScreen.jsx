@@ -25,26 +25,26 @@ export default function AuthScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4FBFA] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
+    <div className="min-h-screen bg-[#FAFAF9] flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
       <div className="mb-8 text-center">
         <img
           src="/icon.svg"
           alt="Project X"
           className="inline-block w-14 h-14 rounded-2xl shadow-lg shadow-amber-950/15 mb-4"
         />
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#0F1F2B]">Project X</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-800">Project X</h1>
         <p className="text-sm text-slate-500 mt-1.5">
           Personal finance, custom monthly cycles & savings.
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#D9F1EF]/70">
+      <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
         <div className="flex items-center gap-2 mb-5">
-          <div className="w-8 h-8 rounded-xl bg-[#D9F1EF]/70 text-[#0F1F2B] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#0F1F2B]">Private Access</h2>
+            <h2 className="text-base font-bold text-slate-800">Private Access</h2>
             <p className="text-[11px] text-slate-500">Sign in with your personal credentials.</p>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function AuthScreen() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="w-full px-4 py-3 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm focus:outline-none focus:ring-2 focus:ring-[#5EA3A3]/30 focus:border-[#1F4D5A]"
+              className="w-full px-4 py-3 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-500"
             />
           </div>
 
@@ -71,7 +71,7 @@ export default function AuthScreen() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 pr-11 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm focus:outline-none focus:ring-2 focus:ring-[#5EA3A3]/30 focus:border-[#1F4D5A]"
+                className="w-full px-4 py-3 pr-11 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-500"
               />
               <button
                 type="button"
@@ -93,7 +93,7 @@ export default function AuthScreen() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-[#1F4D5A] hover:bg-[#0F1F2B] text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -107,13 +107,13 @@ export default function AuthScreen() {
           </button>
         </form>
 
-        <div className="mt-4 pt-3 border-t border-[#D9F1EF]/70 flex items-center justify-center gap-1.5 text-[11px]">
+        <div className="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-center gap-1.5 text-[11px]">
           {isSupabaseConfigured ? (
-            <span className="inline-flex items-center gap-1 text-[#1F4D5A] font-medium">
+            <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
               <Cloud className="w-3.5 h-3.5" /> Cloud Sync Enabled (Supabase)
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[#1F4D5A] font-medium">
+            <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
               <CloudOff className="w-3.5 h-3.5" /> Local Only (Supabase env vars missing)
             </span>
           )}

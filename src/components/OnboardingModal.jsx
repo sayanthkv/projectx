@@ -43,14 +43,14 @@ export default function OnboardingModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F1F2B]/25 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/20 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center gap-2.5 mb-2">
-          <div className="w-9 h-9 rounded-xl bg-[#D9F1EF] text-[#1F4D5A] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#0F1F2B]">Set up your finances</h2>
+            <h2 className="text-lg font-bold text-slate-800">Set up your finances</h2>
             <p className="text-xs text-slate-500">You can change these anytime in Profile.</p>
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function OnboardingModal() {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="e.g. Priya Nair"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm focus:outline-none focus:ring-2 focus:ring-[#5EA3A3]/30"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400/30"
             />
           </div>
 
@@ -74,7 +74,7 @@ export default function OnboardingModal() {
               <select
                 value={form.currency}
                 onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm focus:outline-none"
               >
                 {Object.entries(CURRENCY_CONFIG).map(([code, cfg]) => (
                   <option key={code} value={code}>
@@ -90,27 +90,27 @@ export default function OnboardingModal() {
               <button
                 type="button"
                 onClick={() => setShowCalendar((v) => !v)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm font-semibold text-[#0F1F2B] flex items-center justify-between hover:bg-[#D9F1EF]/70"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm font-semibold text-slate-800 flex items-center justify-between hover:bg-slate-100"
               >
                 <span>
                   {form.cycle_mode === 'custom'
                     ? 'Custom Range'
                     : `Day ${form.budget_start_day}`}
                 </span>
-                <Calendar className="w-4 h-4 text-[#1F4D5A]" />
+                <Calendar className="w-4 h-4 text-slate-700" />
               </button>
             </div>
           </div>
 
           {showCalendar && (
             <div className="space-y-2 animate-fade-up">
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#D9F1EF]/70 rounded-xl">
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setForm({ ...form, cycle_mode: 'recurring' })}
                   className={`py-1.5 text-xs font-semibold rounded-lg transition ${
                     form.cycle_mode === 'recurring'
-                      ? 'bg-white text-[#0F1F2B] shadow-2xs'
+                      ? 'bg-white text-slate-800 shadow-2xs'
                       : 'text-slate-500'
                   }`}
                 >
@@ -121,7 +121,7 @@ export default function OnboardingModal() {
                   onClick={() => setForm({ ...form, cycle_mode: 'custom' })}
                   className={`py-1.5 text-xs font-semibold rounded-lg transition ${
                     form.cycle_mode === 'custom'
-                      ? 'bg-white text-[#0F1F2B] shadow-2xs'
+                      ? 'bg-white text-slate-800 shadow-2xs'
                       : 'text-slate-500'
                   }`}
                 >
@@ -154,7 +154,7 @@ export default function OnboardingModal() {
               value={form.opening_balance}
               onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}
               placeholder="e.g. 25000"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#5EA3A3]/30"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-400/30"
             />
           </div>
 
@@ -168,7 +168,7 @@ export default function OnboardingModal() {
                 value={form.monthly_income}
                 onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
                 placeholder="60000"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm tabular-nums focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm tabular-nums focus:outline-none"
               />
             </div>
             <div>
@@ -180,7 +180,7 @@ export default function OnboardingModal() {
                 value={form.monthly_budget}
                 onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
                 placeholder="18000"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm tabular-nums focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm tabular-nums focus:outline-none"
               />
             </div>
             <div>
@@ -192,7 +192,7 @@ export default function OnboardingModal() {
                 value={form.daily_budget}
                 onChange={(e) => setForm({ ...form, daily_budget: e.target.value })}
                 placeholder="600"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-sm tabular-nums focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#FAFAF9] border border-slate-200/80 text-sm tabular-nums focus:outline-none"
               />
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function OnboardingModal() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3.5 rounded-xl bg-[#1F4D5A] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#0F1F2B] transition"
+            className="w-full py-3.5 rounded-xl bg-slate-700 text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-800 transition"
           >
             <CheckCircle2 className="w-4 h-4 text-[#D9F1EF]" />
             {saving ? 'Saving...' : 'Complete Setup'}

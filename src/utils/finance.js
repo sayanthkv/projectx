@@ -290,7 +290,10 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
   const todayEntry = days.find((d) => d.isToday);
   const todaySaved = todayEntry ? todayEntry.saved : 0;
   const totalSaved = completedDaysSaved + todaySaved;
+  const totalExtraUsed = days.reduce((sum, d) => sum + d.overspent, 0);
   const daysUnderLimit = days.filter((d) => d.underLimit).length;
+  const daysOverLimit = days.filter((d) => d.overspent > 0).length;
+  const netReserve = totalSaved - totalExtraUsed;
 
   return {
     period,
@@ -298,7 +301,10 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
     completedDaysSaved,
     todaySaved,
     totalSaved,
+    totalExtraUsed,
+    netReserve,
     daysUnderLimit,
+    daysOverLimit,
     totalElapsedDays: days.length,
     days: [...days].reverse(), // newest first
   };
