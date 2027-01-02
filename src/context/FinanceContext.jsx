@@ -659,11 +659,34 @@ export function FinanceProvider({ children }) {
   }
 
   async function deleteTransaction(id) {
+    const targetTx = state.transactions.find((tx) => tx.id === id);
     setState((prev) => ({
       ...prev,
       transactions: prev.transactions.filter((tx) => tx.id !== id),
     }));
     await syncMutation('transactions', 'delete', null, id);
+
+    // If deleting a linked goal transfer/withdrawal, reconcile the goal's saved amount
+    if (targetTx?.goal_id && (targetTx.type === 'savings_transfer' || targetTx.type === 'savings_withdrawal')) {
+      const goal = state.savings_goals.find((g) => g.id === targetTx.goal_id);
+      if (goal) {
+        const currentAmt = Number(goal.current_amount) || 0;
+        const delta = Number(targetTx.amount) || 0;
+        const reconciledAmt =
+          targetTx.type === 'savings_transfer'
+            ? Math.max(0, Math.round((currentAmt - delta + Number.EPSILON) * 100) / 100)
+            : Math.round((currentAmt + delta + Number.EPSILON) * 100) / 100;
+
+        setState((prev) => ({
+          ...prev,
+          savings_goals: prev.savings_goals.map((g) =>
+            g.id === goal.id ? { ...g, current_amount: reconciledAmt } : g
+          ),
+        }));
+        await syncMutation('savings_goals', 'update', { current_amount: reconciledAmt }, goal.id);
+      }
+    }
+
     showToast('Transaction deleted');
   }
 

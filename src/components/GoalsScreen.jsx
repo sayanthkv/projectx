@@ -13,7 +13,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
-import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
+import { CURRENCY_CONFIG, formatCurrency, formatDateDDMMYYYY } from '../utils/format';
 import { getGoalMetrics, sortGoalsByPriority } from '../utils/finance';
 import { getGoalIcon } from '../utils/icons';
 import { useModalBackHandler } from '../utils/backNavigation';
@@ -38,6 +38,7 @@ export default function GoalsScreen() {
   } = useFinance();
 
   const currency = state.profile.currency || 'INR';
+  const currencySymbol = CURRENCY_CONFIG[currency]?.symbol || '₹';
 
   const [showGoalForm, setShowGoalForm] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState(null);
@@ -143,7 +144,17 @@ export default function GoalsScreen() {
 
   const modalGoalCurrent = transferModal ? Number(transferModal.goal.current_amount) || 0 : 0;
   const modalGoalTarget = transferModal ? Number(transferModal.goal.target_amount) || 0 : 0;
-  const modalGoalRemaining = Math.max(0, modalGoalTarget - modalGoalCurrent);
+  const modalGoalRemaining = Math.max(
+    0,
+    Math.round((modalGoalTarget - modalGoalCurrent + Number.EPSILON) * 100) / 100
+  );
+  const parsedTransferNum = Number(transferAmount) || 0;
+  const previewAmount =
+    transferModal?.type === 'deposit'
+      ? Math.min(modalGoalTarget || Infinity, modalGoalCurrent + Math.max(0, parsedTransferNum))
+      : Math.max(0, modalGoalCurrent - Math.max(0, parsedTransferNum));
+  const previewPct =
+    modalGoalTarget > 0 ? Math.min(100, Math.round((previewAmount / modalGoalTarget) * 100)) : 0;
 
   return (
     <div className="space-y-4">
@@ -270,7 +281,7 @@ export default function GoalsScreen() {
               >
                 {/* Front Face */}
                 <div
-                  className={`backface-hidden rounded-3xl p-4 space-y-3 border shadow-xs ${
+                  className={`backface-hidden min-h-[176px] rounded-3xl p-4 space-y-3 border shadow-xs flex flex-col justify-between ${
                     isFlipped ? 'pointer-events-none' : ''
                   } ${
                     isTopPriority
@@ -354,7 +365,7 @@ export default function GoalsScreen() {
 
                 {/* Back Face (3D Flip Menu) */}
                 <div
-                  className={`backface-hidden rotate-y-180 absolute inset-0 bg-white rounded-3xl p-4 border border-zinc-200 shadow-sm flex flex-col justify-between ${
+                  className={`backface-hidden rotate-y-180 absolute inset-0 min-h-[176px] bg-white rounded-3xl p-4 border border-zinc-200 shadow-sm flex flex-col justify-between ${
                     !isFlipped ? 'pointer-events-none' : ''
                   }`}
                 >
@@ -404,6 +415,7 @@ export default function GoalsScreen() {
                           priority: goal.priority || 'medium',
                         });
                         setShowGoalForm(true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                       className="py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-zinc-800 text-xs font-semibold flex items-center justify-center gap-1"
                     >
@@ -573,7 +585,7 @@ export default function GoalsScreen() {
 
               <div className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-zinc-200 space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl font-bold text-zinc-400">₹</span>
+                  <span className="text-2xl font-bold text-zinc-400">{currencySymbol}</span>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -617,7 +629,7 @@ export default function GoalsScreen() {
                       }}
                       className="px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:border-zinc-400 hover:text-zinc-900 shrink-0 transition"
                     >
-                      +₹{val}
+                      +{currencySymbol}{val}
                     </button>
                   ))}
                   {transferModal.type === 'deposit' && modalGoalRemaining > 0 && (
@@ -646,6 +658,29 @@ export default function GoalsScreen() {
                   )}
                 </div>
               </div>
+
+              {modalGoalTarget > 0 && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                    <span>
+                      After update:{' '}
+                      <span className="font-bold text-zinc-900 tabular-nums">
+                        {formatCurrency(previewAmount, currency)}
+                      </span>{' '}
+                      / {formatCurrency(modalGoalTarget, currency)}
+                    </span>
+                    <span className="font-bold text-zinc-900 tabular-nums">{previewPct}%</span>
+                  </div>
+                  <div className="h-2 w-full bg-zinc-100 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        previewPct >= 100 ? 'bg-emerald-600' : 'bg-sky-600'
+                      }`}
+                      style={{ width: `${previewPct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
 
               {transferErr && (
                 <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-600 font-medium flex items-center gap-2">

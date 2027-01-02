@@ -168,24 +168,34 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
               : `${formatCurrency(Math.abs(smartBudget.todayRemaining), currency)} over today`}
           </p>
 
-          {dailySavings.netReserve !== 0 && (
+          {(dailySavings.netReserve !== 0 || dailySavings.sweptReserve > 0) && (
             <button
               type="button"
               onClick={() => onNavigate('savings')}
               className={`mt-1 w-full px-3 py-2 rounded-xl border flex items-center justify-between text-[11px] font-semibold transition ${
-                dailySavings.netReserve >= 0
+                dailySavings.netReserve > 0
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100/70'
-                  : 'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100/60'
+                  : dailySavings.netReserve === 0
+                    ? 'bg-sky-50 border-sky-200 text-sky-700 hover:bg-sky-100/70'
+                    : 'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100/60'
               }`}
             >
               <span>
-                {dailySavings.netReserve >= 0
+                {dailySavings.netReserve > 0
                   ? 'Daily Reserve (under limit)'
-                  : `Used extra from ${dailySavings.daysOverLimit}d`}
+                  : dailySavings.netReserve === 0
+                    ? 'Daily Reserve swept to goals'
+                    : `Used extra from ${dailySavings.daysOverLimit}d`}
               </span>
               <span className="font-bold tabular-nums">
-                {dailySavings.netReserve >= 0 ? '+' : ''}
-                {formatCurrency(dailySavings.netReserve, currency)} →
+                {dailySavings.netReserve > 0 ? '+' : ''}
+                {formatCurrency(
+                  dailySavings.netReserve === 0
+                    ? dailySavings.sweptReserve
+                    : dailySavings.netReserve,
+                  currency
+                )}{' '}
+                →
               </span>
             </button>
           )}

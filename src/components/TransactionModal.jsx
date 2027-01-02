@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Plus, Check, Loader2, Users, AlertCircle } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { DEFAULT_INCOME_CATEGORIES } from '../utils/finance';
-import { addDaysISO, formatCurrency, toISODate } from '../utils/format';
+import { CURRENCY_CONFIG, addDaysISO, formatCurrency, toISODate } from '../utils/format';
 import { getCategoryIcon } from '../utils/icons';
 import { useModalBackHandler } from '../utils/backNavigation';
 
@@ -22,6 +22,8 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
 
   const todayISO = toISODate(new Date());
   const yesterdayISO = addDaysISO(todayISO, -1);
+  const currency = state.profile.currency || 'INR';
+  const currencySymbol = CURRENCY_CONFIG[currency]?.symbol || '₹';
 
   const [type, setType] = useState(initialType);
   const [amount, setAmount] = useState('');
@@ -260,7 +262,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
               )}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold text-zinc-400">₹</span>
+              <span className="text-2xl font-bold text-zinc-400">{currencySymbol}</span>
               <input
                 type="number"
                 step="0.01"
@@ -281,7 +283,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                   onClick={() => addQuickAmount(val)}
                   className="px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:border-zinc-400 hover:text-zinc-900 shrink-0 transition"
                 >
-                  +₹{val}
+                  +{currencySymbol}{val}
                 </button>
               ))}
             </div>
@@ -533,7 +535,12 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={
+              submitting ||
+              (type === 'savings_transfer' &&
+                !editTx &&
+                (!selectedGoal || (Number(selectedGoal.target_amount) > 0 && selectedGoalRemaining <= 0)))
+            }
             className={`w-full py-3.5 rounded-2xl text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition disabled:opacity-60 ${submitBtnColor}`}
           >
             {submitting ? (
