@@ -49,6 +49,7 @@ const EMPTY_USER_STATE = {
   upcoming_expenses: [],
   wishlist_items: [],
   no_spend_days: [],
+  lent_records: [],
 };
 
 function genId() {
@@ -206,6 +207,7 @@ export function FinanceProvider({ children }) {
         upRes,
         wishRes,
         nsRes,
+        lentRes,
       ] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
         supabase.from('transactions').select('*').eq('user_id', uid).order('date', { ascending: false }),
@@ -216,6 +218,7 @@ export function FinanceProvider({ children }) {
         supabase.from('upcoming_expenses').select('*').eq('user_id', uid),
         supabase.from('wishlist_items').select('*').eq('user_id', uid),
         supabase.from('no_spend_days').select('*').eq('user_id', uid),
+        supabase.from('lent_records').select('*').eq('user_id', uid).order('date', { ascending: false }),
       ]);
 
       if (profRes.error) {
@@ -235,6 +238,7 @@ export function FinanceProvider({ children }) {
         upcoming_expenses: Array.isArray(upRes.data) ? upRes.data : prev.upcoming_expenses,
         wishlist_items: Array.isArray(wishRes.data) ? wishRes.data : prev.wishlist_items,
         no_spend_days: Array.isArray(nsRes.data) ? nsRes.data : prev.no_spend_days,
+        lent_records: Array.isArray(lentRes?.data) ? lentRes.data : (prev.lent_records || []),
       }));
     } catch (err) {
       console.warn('Supabase load fallback to local cache:', err);
@@ -559,6 +563,7 @@ export function FinanceProvider({ children }) {
           supabase.from('upcoming_expenses').delete().eq('user_id', user.id),
           supabase.from('wishlist_items').delete().eq('user_id', user.id),
           supabase.from('no_spend_days').delete().eq('user_id', user.id),
+          supabase.from('lent_records').delete().eq('user_id', user.id),
           supabase.from('budgets').delete().eq('user_id', user.id),
           supabase.from('profiles').upsert(freshState.profile),
         ]);
@@ -697,12 +702,13 @@ export function FinanceProvider({ children }) {
   async function addSavingsGoal(goalInput) {
     const newGoal = {
       id: genId('goal'),
-      name: goalInput.name.trim(),
+      name: sanitizeText(goalInput.name, 80),
       target_amount: Number(goalInput.target_amount),
       current_amount: Number(goalInput.current_amount) || 0,
       target_date: goalInput.target_date || null,
-      description: goalInput.description?.trim() || '',
+      description: sanitizeText(goalInput.description, 160),
       icon: goalInput.icon || 'Target',
+      priority: goalInput.priority || 'medium',
       is_emergency_fund: Boolean(goalInput.is_emergency_fund),
     };
     setState((prev) => ({
@@ -953,10 +959,53 @@ export function FinanceProvider({ children }) {
     }
   }
 
+  // Lent / Owed Records ("Friend Owes Me")
+  async function addLentRecord(input) {
+    const amount = sanitizeAmount(input.amount);
+    if (!amount || amount <= 0) throw new Error('Owed amount must be greater than 0');
+    const item = {
+      id: genId('lent'),
+      person_name: sanitizeText(input.person_name, 60) || 'Friend',
+      amount,
+      description: sanitizeText(input.description, 120) || 'Split / Lent',
+      date: input.date || toISODate(new Date()),
+      is_settled: false,
+    };
+    setState((prev) => ({
+      ...prev,
+      lent_records: [item, ...(prev.lent_records || [])],
+    }));
+    await syncMutation('lent_records', 'insert', item);
+    showToast(`Tracked: ${item.person_name} owes ${formatCurrency(amount, state.profile.currency)}`);
+    return item;
+  }
+
+  async function settleLentRecord(id) {
+    const item = (state.lent_records || []).find((r) => r.id === id);
+    if (!item || item.is_settled) return;
+    setState((prev) => ({
+      ...prev,
+      lent_records: (prev.lent_records || []).map((r) =>
+        r.id === id ? { ...r, is_settled: true } : r
+      ),
+    }));
+    await syncMutation('lent_records', 'update', { is_settled: true }, id);
+    showToast(`${item.person_name} paid back ${formatCurrency(item.amount, state.profile.currency)}!`);
+  }
+
+  async function deleteLentRecord(id) {
+    setState((prev) => ({
+      ...prev,
+      lent_records: (prev.lent_records || []).filter((r) => r.id !== id),
+    }));
+    await syncMutation('lent_records', 'delete', null, id);
+    showToast('Record removed');
+  }
+
   // Derived Calculations
   const balances = useMemo(
-    () => calculateBalances(state.profile, state.transactions, state.savings_goals),
-    [state.profile, state.transactions, state.savings_goals]
+    () => calculateBalances(state.profile, state.transactions, state.savings_goals, state.lent_records || []),
+    [state.profile, state.transactions, state.savings_goals, state.lent_records]
   );
 
   const smartBudget = useMemo(
@@ -1103,6 +1152,9 @@ export function FinanceProvider({ children }) {
     toggleWishlistPurchased,
     deleteWishlistItem,
     toggleNoSpendDay,
+    addLentRecord,
+    settleLentRecord,
+    deleteLentRecord,
   };
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;

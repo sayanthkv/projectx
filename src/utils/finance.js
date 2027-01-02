@@ -37,14 +37,31 @@ export const CATEGORY_COLORS = {
   Savings: '#5EA3A3',
 };
 
+export const GOAL_PRIORITY_ORDER = {
+  top: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
+
+export function sortGoalsByPriority(goals = []) {
+  return [...goals].sort((a, b) => {
+    const pa = GOAL_PRIORITY_ORDER[a.priority || 'medium'] ?? 2;
+    const pb = GOAL_PRIORITY_ORDER[b.priority || 'medium'] ?? 2;
+    if (pa !== pb) return pa - pb;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  });
+}
+
 /**
- * Compute core financial balances strictly from stored transaction records and profile opening balance.
+ * Compute core financial balances strictly from stored transaction records, goals, and unsettled lent records.
  * - Income increases Available Balance.
  * - Expense decreases Available Balance.
+ * - Unsettled lent amounts decrease Available Balance without counting as monthly expenses.
  * - Savings Transfer (deposit to goal) decreases Available Balance (NOT counted as an expense).
  * - Savings Withdrawal (from goal) increases Available Balance (NOT counted as income).
  */
-export function calculateBalances(profile, transactions = [], savingsGoals = []) {
+export function calculateBalances(profile, transactions = [], savingsGoals = [], lentRecords = []) {
   const openingBalance = Number(profile?.opening_balance) || 0;
 
   let totalIncome = 0;
@@ -65,16 +82,21 @@ export function calculateBalances(profile, transactions = [], savingsGoals = [])
     }
   }
 
+  const totalLentOwed = lentRecords
+    .filter((r) => !r.is_settled)
+    .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+
   const netSavingsTransferred = totalGoalDeposits - totalGoalWithdrawals;
-  const totalAccountBalance = openingBalance + totalIncome - totalExpenses;
+  const totalAccountBalance = openingBalance + totalIncome - totalExpenses - totalLentOwed;
   const availableBalance = totalAccountBalance - netSavingsTransferred;
   const totalSaved = savingsGoals.reduce((sum, g) => sum + (Number(g.current_amount) || 0), 0);
-  const netWorth = availableBalance + totalSaved;
+  const netWorth = availableBalance + totalSaved + totalLentOwed;
 
   return {
     openingBalance,
     totalIncome,
     totalExpenses,
+    totalLentOwed,
     totalGoalDeposits,
     totalGoalWithdrawals,
     netSavingsTransferred,

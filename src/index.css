@@ -8,7 +8,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F6F8FB;
+    background-color: #F8F9FB;
     color: #1E293B;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
@@ -62,7 +62,7 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #E2E8F0 25%, #F6F8FB 50%, #E2E8F0 75%);
+  background: linear-gradient(90deg, #E2E8F0 25%, #F8F9FB 50%, #E2E8F0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }

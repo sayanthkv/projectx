@@ -79,6 +79,7 @@ create table if not exists public.savings_goals (
   target_date date null,
   description text default '',
   icon text not null default 'Target',
+  priority text not null default 'medium' check (priority in ('top', 'high', 'medium', 'low')),
   is_emergency_fund boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -142,6 +143,18 @@ create table if not exists public.no_spend_days (
   unique(user_id, date)
 );
 
+-- 11. LENT / OWED RECORDS ("Friend Owes Me")
+create table if not exists public.lent_records (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  person_name text not null,
+  amount numeric(14, 2) not null check (amount > 0),
+  description text default '',
+  date date not null default current_date,
+  is_settled boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
 -- ROW LEVEL SECURITY (RLS)
 alter table public.profiles enable row level security;
 alter table public.transactions enable row level security;
@@ -153,6 +166,7 @@ alter table public.subscriptions enable row level security;
 alter table public.upcoming_expenses enable row level security;
 alter table public.wishlist_items enable row level security;
 alter table public.no_spend_days enable row level security;
+alter table public.lent_records enable row level security;
 
 -- Profiles policies
 create policy "Users can view own profile" on public.profiles for select using (auth.uid() = id);
@@ -169,6 +183,7 @@ create policy "Users manage own subscriptions" on public.subscriptions for all u
 create policy "Users manage own upcoming_expenses" on public.upcoming_expenses for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "Users manage own wishlist_items" on public.wishlist_items for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "Users manage own no_spend_days" on public.no_spend_days for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "Users manage own lent_records" on public.lent_records for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- Auto-create profile row on signup
 create or replace function public.handle_new_user()
