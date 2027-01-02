@@ -1,54 +1,48 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  User,
-  Bell,
-  Smartphone,
+  Calendar,
+  Download,
   LogOut,
   RotateCcw,
   RefreshCw,
-  BarChart3,
   CheckCircle2,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
-import { CURRENCY_CONFIG } from '../utils/format';
+import { CURRENCY_CONFIG, getBudgetPeriod } from '../utils/format';
+import { exportTransactionsCSV } from '../utils/csv';
+import CycleCalendarPicker from './CycleCalendarPicker';
 
-export default function ProfileScreen({ onNavigate }) {
+export default function ProfileScreen() {
   const {
     user,
     isOnline,
     pendingSyncCount,
     syncNow,
     state,
+    smartBudget,
     updateProfile,
     signOut,
     clearAllData,
-    showToast,
   } = useFinance();
 
-  const [confirmClear, setConfirmClear] = useState(false);
+  const defaultPeriod = getBudgetPeriod(new Date(), state.profile.budget_start_day || 14);
 
   const [form, setForm] = useState({
     name: state.profile.name || '',
     currency: state.profile.currency || 'INR',
-    monthly_income: state.profile.monthly_income || 0,
-    opening_balance: state.profile.opening_balance || 0,
-    monthly_budget: state.profile.monthly_budget || 0,
-    daily_budget: state.profile.daily_budget || 0,
+    monthly_income: state.profile.monthly_income ?? 0,
+    opening_balance: state.profile.opening_balance ?? 0,
+    monthly_budget: state.profile.monthly_budget ?? 0,
+    daily_budget: state.profile.daily_budget ?? 0,
     budget_start_day: state.profile.budget_start_day || 14,
+    cycle_mode:
+      state.profile.cycle_start_date && state.profile.cycle_end_date ? 'custom' : 'recurring',
+    cycle_start_date: state.profile.cycle_start_date || defaultPeriod.startISO,
+    cycle_end_date: state.profile.cycle_end_date || defaultPeriod.endISO,
   });
 
-  const [installPrompt, setInstallPrompt] = useState(null);
-
-  useEffect(() => {
-    const handler = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
-
-  const prefs = state.profile.notification_prefs || {};
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   async function handleSaveSettings(e) {
     e.preventDefault();
@@ -60,72 +54,41 @@ export default function ProfileScreen({ onNavigate }) {
       monthly_budget: Number(form.monthly_budget) || 0,
       daily_budget: Number(form.daily_budget) || 0,
       budget_start_day: Math.max(1, Math.min(31, Number(form.budget_start_day) || 14)),
+      cycle_start_date: form.cycle_mode === 'custom' ? form.cycle_start_date : null,
+      cycle_end_date: form.cycle_mode === 'custom' ? form.cycle_end_date : null,
     });
-  }
-
-  async function togglePref(key) {
-    await updateProfile({
-      notification_prefs: {
-        ...prefs,
-        [key]: !prefs[key],
-      },
-    });
-  }
-
-  async function handleInstallPWA() {
-    if (installPrompt) {
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      setInstallPrompt(null);
-    } else {
-      showToast('In Chrome on Android, tap ⋮ Menu → "Add to Home screen" to install.');
-    }
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[#0F1F2B]">Profile & Settings</h1>
-          <p className="text-xs text-slate-500">
-            {user?.email || 'Personal Account'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('analytics')}
-          className="px-3 py-1.5 rounded-xl bg-white border border-[#D9F1EF] text-xs font-semibold text-[#0F1F2B] flex items-center gap-1"
-        >
-          <BarChart3 className="w-3.5 h-3.5" /> Reports
-        </button>
+      <div>
+        <h1 className="text-xl font-bold text-[#0F1F2B]">Settings</h1>
+        <p className="text-xs text-[#5EA3A3]">{user?.email || 'Personal Account'}</p>
       </div>
 
-      {/* Financial Profile Settings */}
+      {/* Budget, Balance & Cycle Settings */}
       <form
         onSubmit={handleSaveSettings}
-        className="bg-white rounded-3xl p-4.5 border border-[#D9F1EF]/70 shadow-xs space-y-3"
+        className="bg-white rounded-3xl p-4.5 border border-[#D9F1EF] space-y-3"
       >
-        <h2 className="text-sm font-bold text-[#0F1F2B] flex items-center gap-1.5">
-          <User className="w-4 h-4 text-[#5EA3A3]" /> Financial Settings
-        </h2>
-
-        <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Display Name</label>
-          <input
-            type="text"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full px-3.5 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-medium"
-          />
-        </div>
+        <h2 className="text-sm font-bold text-[#0F1F2B]">Budget & Account Setup</h2>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Currency</label>
+            <label className="block text-[11px] font-semibold text-[#1F4D5A] mb-1">Name</label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-medium text-[#0F1F2B]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#1F4D5A] mb-1">Currency</label>
             <select
               value={form.currency}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs text-[#0F1F2B]"
             >
               {Object.entries(CURRENCY_CONFIG).map(([code, cfg]) => (
                 <option key={code} value={code}>
@@ -134,24 +97,11 @@ export default function ProfileScreen({ onNavigate }) {
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-              Cycle Start Day (1–31)
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={31}
-              value={form.budget_start_day}
-              onChange={(e) => setForm({ ...form, budget_start_day: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs tabular-nums"
-            />
-          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold text-[#1F4D5A] mb-1">
               Opening Balance
             </label>
             <input
@@ -159,11 +109,11 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.opening_balance}
               onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums"
+              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums text-[#0F1F2B]"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold text-[#1F4D5A] mb-1">
               Monthly Income
             </label>
             <input
@@ -171,11 +121,11 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.monthly_income}
               onChange={(e) => setForm({ ...form, monthly_income: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums"
+              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums text-[#0F1F2B]"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold text-[#1F4D5A] mb-1">
               Monthly Budget
             </label>
             <input
@@ -183,11 +133,11 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.monthly_budget}
               onChange={(e) => setForm({ ...form, monthly_budget: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums"
+              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums text-[#0F1F2B]"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold text-[#1F4D5A] mb-1">
               Daily Budget
             </label>
             <input
@@ -195,84 +145,98 @@ export default function ProfileScreen({ onNavigate }) {
               step="0.01"
               value={form.daily_budget}
               onChange={(e) => setForm({ ...form, daily_budget: e.target.value })}
-              className="w-full px-2.5 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums"
+              className="w-full px-3 py-2 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-bold tabular-nums text-[#0F1F2B]"
             />
           </div>
         </div>
 
+        <div>
+          <label className="block text-[11px] font-semibold text-[#1F4D5A] mb-1">
+            Monthly Cycle Dates
+          </label>
+          <button
+            type="button"
+            onClick={() => setShowCalendar((v) => !v)}
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-xs font-semibold text-[#0F1F2B] flex items-center justify-between"
+          >
+            <span>
+              {form.cycle_mode === 'custom'
+                ? `${form.cycle_start_date} to ${form.cycle_end_date}`
+                : `Repeats every month on Day ${form.budget_start_day}`}
+            </span>
+            <Calendar className="w-4 h-4 text-[#5EA3A3]" />
+          </button>
+        </div>
+
+        {showCalendar && (
+          <div className="space-y-2 animate-fade-up">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#D9F1EF]/60 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, cycle_mode: 'recurring' })}
+                className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+                  form.cycle_mode === 'recurring' ? 'bg-white text-[#0F1F2B]' : 'text-[#1F4D5A]'
+                }`}
+              >
+                Recurring Day
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, cycle_mode: 'custom' })}
+                className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+                  form.cycle_mode === 'custom' ? 'bg-white text-[#0F1F2B]' : 'text-[#1F4D5A]'
+                }`}
+              >
+                Custom Dates
+              </button>
+            </div>
+            <CycleCalendarPicker
+              mode={form.cycle_mode}
+              startDay={form.budget_start_day}
+              onSelectStartDay={(day) => setForm({ ...form, budget_start_day: day })}
+              customStart={form.cycle_start_date}
+              customEnd={form.cycle_end_date}
+              onSelectCustomRange={(start, end) =>
+                setForm({ ...form, cycle_start_date: start, cycle_end_date: end })
+              }
+            />
+          </div>
+        )}
+
         <button
           type="submit"
-          className="w-full py-2.5 rounded-xl bg-[#1F4D5A] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+          className="w-full py-3 rounded-xl bg-[#1F4D5A] hover:bg-[#0F1F2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#D9F1EF]" /> Save Settings
+          <CheckCircle2 className="w-4 h-4" /> Save Changes
         </button>
       </form>
 
-      {/* Notification Preferences */}
-      <div className="bg-white rounded-3xl p-4.5 border border-[#D9F1EF]/70 shadow-xs space-y-2.5">
-        <h2 className="text-sm font-bold text-[#0F1F2B] flex items-center gap-1.5 mb-1">
-          <Bell className="w-4 h-4 text-[#5EA3A3]" /> Notifications & Reminders
-        </h2>
-        {[
-          { key: 'dailyBudget', label: 'Daily budget updates' },
-          { key: 'monthlyLimit', label: 'Approaching monthly budget limits' },
-          { key: 'subscriptions', label: 'Upcoming subscription payments' },
-          { key: 'upcomingBills', label: 'Upcoming bills' },
-          { key: 'goalMilestones', label: 'Savings goal milestones' },
-        ].map((item) => (
-          <div key={item.key} className="flex items-center justify-between py-1">
-            <span className="text-xs text-slate-600 font-medium">{item.label}</span>
-            <button
-              type="button"
-              onClick={() => togglePref(item.key)}
-              className={`w-10 h-5.5 rounded-full transition p-0.5 ${
-                prefs[item.key] ? 'bg-[#5EA3A3]' : 'bg-zinc-200'
-              }`}
-              aria-label={`Toggle ${item.label}`}
-            >
-              <div
-                className={`w-4.5 h-4.5 rounded-full bg-white shadow-xs transition-transform ${
-                  prefs[item.key] ? 'translate-x-4.5' : 'translate-x-0'
-                }`}
-              />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {/* PWA & Offline Sync */}
-      <div className="bg-white rounded-3xl p-4.5 border border-[#D9F1EF]/70 shadow-xs space-y-2.5">
-        <h2 className="text-sm font-bold text-[#0F1F2B] flex items-center gap-1.5">
-          <Smartphone className="w-4 h-4 text-[#5EA3A3]" /> Android App & Sync
-        </h2>
-        <div className="flex items-center justify-between text-xs text-slate-600">
-          <span>Connection Status</span>
-          <span className={`font-bold ${isOnline ? 'text-[#1F4D5A]' : 'text-[#1F4D5A]'}`}>
-            {isOnline ? 'Online' : 'Offline Mode'}
-          </span>
-        </div>
-        {isOnline && (
-          <button
-            type="button"
-            onClick={syncNow}
-            className="w-full py-2 rounded-xl bg-[#D9F1EF]/70 text-[#1F4D5A] text-xs font-semibold flex items-center justify-center gap-1.5"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            {pendingSyncCount > 0
-              ? `Sync ${pendingSyncCount} Pending Change(s)`
-              : 'Sync & Refresh Cloud Data'}
-          </button>
-        )}
+      {/* Sync & Export */}
+      <div className="bg-white rounded-3xl p-4 border border-[#D9F1EF] grid grid-cols-2 gap-2.5">
         <button
           type="button"
-          onClick={handleInstallPWA}
-          className="w-full py-2.5 rounded-xl bg-[#D9F1EF]/70 hover:bg-zinc-200 text-[#1F4D5A] text-xs font-semibold"
+          onClick={syncNow}
+          disabled={!isOnline}
+          className="py-2.5 px-3 rounded-xl bg-[#D9F1EF]/70 text-[#1F4D5A] text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
         >
-          Install Project X on Home Screen
+          <RefreshCw className="w-3.5 h-3.5" />
+          {pendingSyncCount > 0 ? `Sync (${pendingSyncCount})` : 'Sync Cloud'}
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            exportTransactionsCSV(
+              state.transactions,
+              `project-x-${smartBudget.period.startISO}.csv`
+            )
+          }
+          className="py-2.5 px-3 rounded-xl bg-[#F4FBFA] border border-[#D9F1EF] text-[#0F1F2B] text-xs font-semibold flex items-center justify-center gap-1.5"
+        >
+          <Download className="w-3.5 h-3.5" /> Export CSV
         </button>
       </div>
 
-      {/* Account Actions */}
+      {/* Reset & Logout */}
       <div className="space-y-2">
         {!confirmClear ? (
           <button
@@ -285,7 +249,7 @@ export default function ProfileScreen({ onNavigate }) {
         ) : (
           <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
             <p className="text-xs font-semibold text-rose-800 text-center">
-              Delete all transactions, budgets, and goals? This cannot be undone.
+              Delete all transactions, budgets, and goals?
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -301,7 +265,7 @@ export default function ProfileScreen({ onNavigate }) {
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="py-2 rounded-xl bg-white border border-[#D9F1EF] text-slate-600 text-xs font-semibold"
+                className="py-2 rounded-xl bg-white border border-rose-200 text-[#0F1F2B] text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -314,8 +278,7 @@ export default function ProfileScreen({ onNavigate }) {
           onClick={signOut}
           className="w-full py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2"
         >
-          <LogOut className="w-4 h-4" />
-          Log Out
+          <LogOut className="w-4 h-4" /> Log Out
         </button>
       </div>
     </div>

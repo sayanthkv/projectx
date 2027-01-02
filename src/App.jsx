@@ -5,9 +5,7 @@ import OnboardingModal from './components/OnboardingModal';
 import Layout from './components/Layout';
 import HomeDashboard from './components/HomeDashboard';
 import TransactionsScreen from './components/TransactionsScreen';
-import BudgetsScreen from './components/BudgetsScreen';
 import GoalsScreen from './components/GoalsScreen';
-import AnalyticsScreen from './components/AnalyticsScreen';
 import ProfileScreen from './components/ProfileScreen';
 import TransactionModal from './components/TransactionModal';
 import WormLoader from './components/WormLoader';
@@ -23,7 +21,7 @@ function AppShell() {
         <img
           src="/icon-192.png"
           alt="Project X"
-          className="w-14 h-14 rounded-2xl shadow-lg shadow-[#0F1F2B]/15 animate-fade-up"
+          className="w-14 h-14 rounded-2xl shadow-lg shadow-[#1F4D5A]/15 animate-fade-up"
         />
         <WormLoader label="Loading Project X..." />
       </div>
@@ -47,7 +45,7 @@ function AppShell() {
   return (
     <>
       <Layout
-        activeTab={activeTab === 'analytics' ? 'home' : activeTab}
+        activeTab={activeTab}
         onTabChange={setActiveTab}
         onOpenAddTx={openAddTx}
       >
@@ -55,12 +53,8 @@ function AppShell() {
           <HomeDashboard onOpenAddTx={openAddTx} onNavigate={setActiveTab} />
         )}
         {activeTab === 'transactions' && <TransactionsScreen onEditTx={openEditTx} />}
-        {activeTab === 'budgets' && <BudgetsScreen />}
         {activeTab === 'goals' && <GoalsScreen />}
-        {activeTab === 'analytics' && (
-          <AnalyticsScreen onBack={() => setActiveTab('home')} />
-        )}
-        {activeTab === 'profile' && <ProfileScreen onNavigate={setActiveTab} />}
+        {activeTab === 'profile' && <ProfileScreen />}
       </Layout>
 
       <TransactionModal

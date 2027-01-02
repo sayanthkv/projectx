@@ -2,17 +2,11 @@ import React, { useState } from 'react';
 import {
   Home,
   ArrowLeftRight,
-  PieChart,
   Target,
-  User,
+  SlidersHorizontal,
   Plus,
-  Bell,
   WifiOff,
   RefreshCw,
-  X,
-  AlertTriangle,
-  CheckCircle2,
-  Info,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import WormLoader from './WormLoader';
@@ -20,22 +14,20 @@ import WormLoader from './WormLoader';
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'transactions', label: 'Activity', icon: ArrowLeftRight },
-  { id: 'budgets', label: 'Budgets', icon: PieChart },
   { id: 'goals', label: 'Goals', icon: Target },
-  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'profile', label: 'Settings', icon: SlidersHorizontal },
 ];
 
 export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }) {
-  const { isOnline, pendingSyncCount, isSyncing, isHydrating, syncNow, notifications, toast } =
+  const { isOnline, pendingSyncCount, isSyncing, isHydrating, syncNow, toast } =
     useFinance();
-  const [showNotifs, setShowNotifs] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   return (
-    <div className="min-h-screen bg-[#D9F1EF] flex justify-center overflow-x-hidden">
-      <div className="w-full max-w-md min-h-screen bg-[#F4FBFA] sm:shadow-xl sm:shadow-slate-900/5 flex flex-col relative overflow-x-hidden">
-        {/* Light Glass Top Header */}
-        <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-lg border-b border-slate-200/70 px-3.5 sm:px-4 py-3 flex items-center justify-between">
+    <div className="min-h-screen bg-[#D9F1EF]/50 flex justify-center overflow-x-hidden">
+      <div className="w-full max-w-md min-h-screen bg-[#F4FBFA] sm:shadow-xl sm:shadow-[#0F1F2B]/5 flex flex-col relative overflow-x-hidden">
+        {/* Minimal Header */}
+        <header className="sticky top-0 z-30 bg-[#F4FBFA]/90 backdrop-blur-lg border-b border-[#D9F1EF] px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img
               src="/icon-192.png"
@@ -49,12 +41,12 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
 
           <div className="flex items-center gap-2">
             {(isSyncing || isHydrating) && (
-              <div className="px-2 py-1 rounded-full bg-[#D9F1EF]/70 border border-[#D9F1EF] flex items-center">
+              <div className="px-2.5 py-1 rounded-full bg-[#D9F1EF] flex items-center">
                 <WormLoader compact />
               </div>
             )}
             {!isOnline && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D9F1EF] text-[#1F4D5A] text-[11px] font-medium">
                 <WifiOff className="w-3 h-3" /> Offline
               </span>
             )}
@@ -62,65 +54,14 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
               <button
                 type="button"
                 onClick={syncNow}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D9F1EF]/70 text-[#1F4D5A] border border-[#5EA3A3]/40 text-[11px] font-semibold"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D9F1EF] text-[#1F4D5A] text-[11px] font-semibold"
               >
                 <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
                 Sync ({pendingSyncCount})
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setShowNotifs((v) => !v)}
-              className="relative w-9 h-9 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition"
-              aria-label="Notifications"
-            >
-              <Bell className="w-4 h-4" />
-              {notifications.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#5EA3A3] ring-2 ring-white" />
-              )}
-            </button>
           </div>
         </header>
-
-        {/* Notifications Drawer */}
-        {showNotifs && (
-          <div className="absolute top-14 right-3 left-3 z-40 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 animate-fade-up">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-[#0F1F2B]">Alerts & Reminders</h3>
-              <button
-                type="button"
-                onClick={() => setShowNotifs(false)}
-                className="text-slate-400 hover:text-slate-700"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            {notifications.length === 0 ? (
-              <p className="text-xs text-slate-500 py-3 text-center">You're all caught up!</p>
-            ) : (
-              <div className="space-y-2 max-h-64 overflow-y-auto">
-                {notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5"
-                  >
-                    {n.type === 'warning' ? (
-                      <AlertTriangle className="w-4 h-4 text-[#5EA3A3] shrink-0 mt-0.5" />
-                    ) : n.type === 'success' ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#5EA3A3] shrink-0 mt-0.5" />
-                    ) : (
-                      <Info className="w-4 h-4 text-[#5EA3A3] shrink-0 mt-0.5" />
-                    )}
-                    <div>
-                      <p className="text-xs font-semibold text-slate-800">{n.title}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">{n.body}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Toast Banner */}
         {toast && (
@@ -136,25 +77,25 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
         )}
 
         {/* Main Content */}
-        <main key={activeTab} className="flex-1 px-3.5 sm:px-4 pt-4 pb-32 overflow-y-auto animate-fade-up">
+        <main key={activeTab} className="flex-1 px-4 pt-4 pb-32 overflow-y-auto animate-fade-up">
           {children}
         </main>
 
-        {/* Floating Add Transaction Button */}
+        {/* Floating Quick-Add Button */}
         <button
           type="button"
           onClick={() => onOpenAddTx('expense')}
           aria-label="Add Transaction"
-          className="fixed bottom-24 right-4 sm:right-[calc(50%-13rem+1.25rem)] z-30 w-12 h-12 rounded-2xl bg-[#1F4D5A] hover:bg-[#0F1F2B] text-white shadow-lg shadow-[#1F4D5A]/30 flex items-center justify-center transition-transform duration-200 hover:scale-110 active:scale-95"
+          className="fixed bottom-24 right-4 sm:right-[calc(50%-13rem+1.25rem)] z-30 w-13 h-13 rounded-full bg-[#1F4D5A] hover:bg-[#0F1F2B] text-white shadow-lg shadow-[#1F4D5A]/30 flex items-center justify-center transition-transform duration-200 hover:scale-110 active:scale-95"
         >
           <Plus className="w-6 h-6" />
         </button>
 
-        {/* Bubble Pop + Dock Magnify Floating Navbar */}
-        <div className="fixed bottom-3 left-0 right-0 z-30 flex justify-center px-3 pointer-events-none pb-safe">
+        {/* Bubble Pop + Dock Magnify 4-Tab Floating Navbar */}
+        <div className="fixed bottom-3 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none pb-safe">
           <nav
             onMouseLeave={() => setHoveredIdx(null)}
-            className="pointer-events-auto w-full max-w-[26rem] bg-white/92 backdrop-blur-xl border border-slate-200/80 shadow-xl shadow-slate-900/10 rounded-full px-2 py-1.5 flex items-center justify-around"
+            className="pointer-events-auto w-full max-w-[24rem] bg-white/95 backdrop-blur-xl border border-[#D9F1EF] shadow-xl shadow-[#0F1F2B]/10 rounded-full px-2 py-1.5 flex items-center justify-around"
           >
             {NAV_ITEMS.map((item, idx) => {
               const Icon = item.icon;
@@ -162,9 +103,9 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
               const dist = hoveredIdx === null ? 99 : Math.abs(hoveredIdx - idx);
               const magnifyClass =
                 dist === 0
-                  ? 'scale-125 -translate-y-1.5'
+                  ? 'scale-120 -translate-y-1'
                   : dist === 1
-                    ? 'scale-110 -translate-y-0.5'
+                    ? 'scale-105 -translate-y-0.5'
                     : 'scale-100';
 
               return (
@@ -180,15 +121,15 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
                       active
-                        ? 'bg-[#1F4D5A] text-white shadow-md shadow-[#1F4D5A]/35 animate-bubble-pop'
-                        : 'text-slate-400 hover:text-[#5EA3A3] hover:bg-[#D9F1EF]/60'
+                        ? 'bg-[#1F4D5A] text-white shadow-md shadow-[#1F4D5A]/30 animate-bubble-pop'
+                        : 'text-[#5EA3A3] hover:text-[#1F4D5A] hover:bg-[#D9F1EF]/50'
                     }`}
                   >
                     <Icon className={`w-4.5 h-4.5 ${active ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
                   </div>
                   <span
-                    className={`text-[10px] mt-0.5 transition-colors ${
-                      active ? 'font-bold text-[#1F4D5A]' : 'font-medium text-slate-400'
+                    className={`text-[10px] mt-0.5 ${
+                      active ? 'font-bold text-[#0F1F2B]' : 'font-medium text-[#5EA3A3]'
                     }`}
                   >
                     {item.label}
