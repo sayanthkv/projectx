@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Home,
   ArrowLeftRight,
+  PiggyBank,
   Target,
   SlidersHorizontal,
   Plus,
@@ -14,6 +15,7 @@ import WormLoader from './WormLoader';
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'transactions', label: 'Activity', icon: ArrowLeftRight },
+  { id: 'savings', label: 'Savings', icon: PiggyBank },
   { id: 'goals', label: 'Goals', icon: Target },
   { id: 'profile', label: 'Settings', icon: SlidersHorizontal },
 ];
@@ -91,11 +93,11 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
           <Plus className="w-6 h-6" />
         </button>
 
-        {/* Bubble Pop + Dock Magnify 4-Tab Floating Navbar */}
-        <div className="fixed bottom-3 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none pb-safe">
+        {/* Bubble Pop + Dock Magnify 5-Tab Floating Navbar */}
+        <div className="fixed bottom-3 left-0 right-0 z-30 flex justify-center px-3 pointer-events-none pb-safe">
           <nav
             onMouseLeave={() => setHoveredIdx(null)}
-            className="pointer-events-auto w-full max-w-[24rem] bg-white/95 backdrop-blur-xl border border-[#D9F1EF] shadow-xl shadow-[#0F1F2B]/10 rounded-full px-2 py-1.5 flex items-center justify-around"
+            className="pointer-events-auto w-full max-w-[26rem] bg-white/95 backdrop-blur-xl border border-[#D9F1EF] shadow-xl shadow-[#0F1F2B]/10 rounded-full px-1.5 py-1.5 flex items-center justify-around"
           >
             {NAV_ITEMS.map((item, idx) => {
               const Icon = item.icon;

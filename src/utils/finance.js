@@ -1,4 +1,4 @@
-import { getBudgetPeriod, toISODate } from './format.js';
+import { addDaysISO, getBudgetPeriod, toISODate } from './format.js';
 
 export const DEFAULT_EXPENSE_CATEGORIES = [
   'Food',
@@ -232,5 +232,74 @@ export function getGoalMetrics(goal, contributions = []) {
     remaining,
     estimatedDateISO: goal.target_date || null,
     statusLabel: goal.target_date ? 'On track to target date' : 'Add contributions to estimate',
+  };
+}
+
+/**
+ * Calculate money saved from staying under the daily spending limit
+ * across the current monthly cycle (from cycle start up to today).
+ */
+export function calculateDailySavings(profile, transactions = [], refDate = new Date()) {
+  const dailyBudget = Number(profile?.daily_budget) || 0;
+  const startDay = Number(profile?.budget_start_day) || 14;
+  const period = getBudgetPeriod(
+    refDate,
+    startDay,
+    profile?.cycle_start_date || null,
+    profile?.cycle_end_date || null
+  );
+
+  const spentByDate = {};
+  for (const tx of transactions) {
+    if (tx.type !== 'expense') continue;
+    const d = tx.date?.slice(0, 10);
+    if (!d || d < period.startISO || d > period.endISO) continue;
+    spentByDate[d] = (spentByDate[d] || 0) + (Number(tx.amount) || 0);
+  }
+
+  const lastDate = period.todayISO <= period.endISO ? period.todayISO : period.endISO;
+  const days = [];
+  let cursor = period.startISO;
+  let safety = 0;
+
+  while (cursor <= lastDate && safety < 62) {
+    const spent = spentByDate[cursor] || 0;
+    const diff = dailyBudget - spent;
+    const saved = dailyBudget > 0 ? Math.max(0, diff) : 0;
+    const overspent = dailyBudget > 0 ? Math.max(0, -diff) : 0;
+    const isToday = cursor === period.todayISO;
+
+    days.push({
+      date: cursor,
+      dailyBudget,
+      spent,
+      saved,
+      overspent,
+      isToday,
+      underLimit: dailyBudget > 0 && spent < dailyBudget,
+    });
+
+    cursor = addDaysISO(cursor, 1);
+    safety += 1;
+  }
+
+  const completedDaysSaved = days
+    .filter((d) => !d.isToday)
+    .reduce((sum, d) => sum + d.saved, 0);
+
+  const todayEntry = days.find((d) => d.isToday);
+  const todaySaved = todayEntry ? todayEntry.saved : 0;
+  const totalSaved = completedDaysSaved + todaySaved;
+  const daysUnderLimit = days.filter((d) => d.underLimit).length;
+
+  return {
+    period,
+    dailyBudget,
+    completedDaysSaved,
+    todaySaved,
+    totalSaved,
+    daysUnderLimit,
+    totalElapsedDays: days.length,
+    days: [...days].reverse(), // newest first
   };
 }

@@ -5,6 +5,7 @@ import OnboardingModal from './components/OnboardingModal';
 import Layout from './components/Layout';
 import HomeDashboard from './components/HomeDashboard';
 import TransactionsScreen from './components/TransactionsScreen';
+import SavingsScreen from './components/SavingsScreen';
 import GoalsScreen from './components/GoalsScreen';
 import ProfileScreen from './components/ProfileScreen';
 import TransactionModal from './components/TransactionModal';
@@ -53,6 +54,9 @@ function AppShell() {
           <HomeDashboard onOpenAddTx={openAddTx} onNavigate={setActiveTab} />
         )}
         {activeTab === 'transactions' && <TransactionsScreen onEditTx={openEditTx} />}
+        {activeTab === 'savings' && (
+          <SavingsScreen onNavigate={setActiveTab} onOpenAddTx={openAddTx} />
+        )}
         {activeTab === 'goals' && <GoalsScreen />}
         {activeTab === 'profile' && <ProfileScreen />}
       </Layout>

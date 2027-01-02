@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Calendar } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
+import { calculateDailySavings } from '../utils/finance';
 import { getCategoryIcon } from '../utils/icons';
 
 export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
@@ -11,6 +12,11 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
   const recentTransactions = useMemo(
     () => state.transactions.slice(0, 5),
     [state.transactions]
+  );
+
+  const dailySavings = useMemo(
+    () => calculateDailySavings(state.profile, state.transactions, new Date()),
+    [state.profile, state.transactions]
   );
 
   const dailyPct = Math.min(100, Math.max(0, smartBudget.dailyUtilizationPct));
@@ -138,6 +144,18 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
               ? `${formatCurrency(smartBudget.todayRemaining, currency)} left today`
               : `${formatCurrency(smartBudget.todayRemaining, currency)} over today`}
           </p>
+          {dailySavings.totalSaved > 0 && (
+            <button
+              type="button"
+              onClick={() => onNavigate('savings')}
+              className="mt-1 w-full px-3 py-2 rounded-xl bg-[#D9F1EF]/60 hover:bg-[#D9F1EF] flex items-center justify-between text-[11px] font-semibold text-[#1F4D5A] transition"
+            >
+              <span>Saved from daily limit (this cycle)</span>
+              <span className="font-bold text-[#0F1F2B] tabular-nums">
+                +{formatCurrency(dailySavings.totalSaved, currency)} →
+              </span>
+            </button>
+          )}
         </div>
 
         {/* Monthly Cycle */}
