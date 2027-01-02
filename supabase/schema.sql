@@ -189,7 +189,8 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
--- Grant table permissions to authenticated role (required for RLS-protected tables)
-grant usage on schema public to anon, authenticated;
+-- Restrictive table permissions: zero access for anon, RLS-scoped access for authenticated users only
+revoke all on all tables in schema public from anon;
+grant usage on schema public to authenticated;
 grant all on all tables in schema public to authenticated;
 grant all on all sequences in schema public to authenticated;

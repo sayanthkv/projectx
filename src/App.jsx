@@ -10,9 +10,10 @@ import GoalsScreen from './components/GoalsScreen';
 import ProfileScreen from './components/ProfileScreen';
 import TransactionModal from './components/TransactionModal';
 import WormLoader from './components/WormLoader';
+import PinLockScreen from './components/PinLockScreen';
 
 function AppShell() {
-  const { user, authLoading, isHydrating, state } = useFinance();
+  const { user, authLoading, isHydrating, isPinLocked, state } = useFinance();
   const [activeTab, setActiveTab] = useState('home');
   const [txModal, setTxModal] = useState({ open: false, type: 'expense', editTx: null });
 
@@ -29,6 +30,10 @@ function AppShell() {
 
   if (!user) {
     return <AuthScreen />;
+  }
+
+  if (isPinLocked) {
+    return <PinLockScreen />;
   }
 
   const needsOnboarding = !isHydrating && !state.profile.onboarding_completed;

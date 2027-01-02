@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { SINGLE_USER_AUTH } from '../config/auth';
+import { hashPin, sanitizeAmount, sanitizeText } from '../utils/security';
 import { buildDemoData } from '../data/demoData';
 import { addDaysISO, formatCurrency, toISODate } from '../utils/format';
 import {
@@ -14,6 +15,8 @@ const FinanceContext = createContext(null);
 
 const DEMO_STORAGE_KEY = 'pennywise_demo_state_v1';
 const LOCAL_USER_KEY = 'pennywise_local_user_v1';
+const LOGIN_GUARD_KEY = 'projectx_login_guard_v1';
+const PIN_HASH_KEY = 'projectx_pin_hash_v1';
 
 const EMPTY_USER_STATE = {
   profile: {
@@ -68,6 +71,8 @@ export function FinanceProvider({ children }) {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isHydrating, setIsHydrating] = useState(false);
   const [toast, setToast] = useState(null);
+  const [hasPin, setHasPin] = useState(() => Boolean(localStorage.getItem(PIN_HASH_KEY)));
+  const [isPinLocked, setIsPinLocked] = useState(() => Boolean(localStorage.getItem(PIN_HASH_KEY)));
 
   const [state, setState] = useState(EMPTY_USER_STATE);
   const lastTxFingerprintRef = useRef({ key: '', time: 0 });
@@ -394,62 +399,91 @@ export function FinanceProvider({ children }) {
 
   async function signIn({ email, password }) {
     const cleanEmail = email.trim().toLowerCase();
-    if (
-      cleanEmail !== SINGLE_USER_AUTH.email.toLowerCase() ||
-      password !== SINGLE_USER_AUTH.password
-    ) {
+
+    // Check rate-limit lockout
+    try {
+      const rawGuard = localStorage.getItem(LOGIN_GUARD_KEY);
+      if (rawGuard) {
+        const guard = JSON.parse(rawGuard);
+        if (guard.lockedUntil && Date.now() < guard.lockedUntil) {
+          const secs = Math.ceil((guard.lockedUntil - Date.now()) / 1000);
+          throw new Error(`Too many attempts. Wait ${secs}s before retrying.`);
+        }
+      }
+    } catch (e) {
+      if (e.message?.startsWith('Too many attempts')) throw e;
+    }
+
+    const recordFailure = () => {
+      try {
+        const raw = localStorage.getItem(LOGIN_GUARD_KEY);
+        const prev = raw ? JSON.parse(raw) : { count: 0 };
+        const count = (prev.count || 0) + 1;
+        const lockedUntil = count >= 5 ? Date.now() + 60_000 : 0;
+        localStorage.setItem(LOGIN_GUARD_KEY, JSON.stringify({ count: count >= 5 ? 0 : count, lockedUntil }));
+      } catch {
+        // ignore
+      }
+    };
+
+    if (cleanEmail !== SINGLE_USER_AUTH.email.toLowerCase()) {
+      recordFailure();
+      throw new Error('Unauthorized email address.');
+    }
+
+    if (!isSupabaseConfigured || !supabase) {
+      throw new Error('Cloud authentication is not configured.');
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
+
+    if (error || !data?.user) {
+      recordFailure();
       throw new Error('Invalid email or password.');
     }
 
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
-      if (!error && data?.user) {
-        setUser(data.user);
-        setIsDemoMode(false);
-        await loadUserState(data.user.id);
-        return data;
-      }
-
-      // If this single user doesn't exist in Supabase Auth yet, provision it once
-      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
-        email: cleanEmail,
-        password,
-        options: { data: { name: SINGLE_USER_AUTH.name } },
-      });
-      if (signUpErr) {
-        throw new Error(
-          signUpErr.message ||
-            'Could not sign in to Supabase. Create this user in Supabase Auth → Users.'
-        );
-      }
-      if (signUpData?.session?.user) {
-        setUser(signUpData.session.user);
-        setIsDemoMode(false);
-        await loadUserState(signUpData.session.user.id);
-        return signUpData;
-      }
-      throw new Error(
-        'User created in Supabase! Please confirm the email or enable Auto-Confirm in Supabase Auth, then log in.'
-      );
-    }
-
-    const localUser = { id: 'owner-user', email: cleanEmail, name: SINGLE_USER_AUTH.name };
-    localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(localUser));
-    setUser(localUser);
+    localStorage.removeItem(LOGIN_GUARD_KEY);
+    setUser(data.user);
     setIsDemoMode(false);
-    const existing = localStorage.getItem(`pennywise_data_${localUser.id}`);
-    if (existing) {
-      setState(JSON.parse(existing));
-    } else {
-      setState({
-        ...EMPTY_USER_STATE,
-        profile: { ...EMPTY_USER_STATE.profile, id: localUser.id, name: SINGLE_USER_AUTH.name },
-      });
+    await loadUserState(data.user.id);
+    return data;
+  }
+
+  async function setAppPin(pin) {
+    if (!/^\d{4}$/.test(pin)) throw new Error('PIN must be 4 digits');
+    const hashed = await hashPin(pin);
+    localStorage.setItem(PIN_HASH_KEY, hashed);
+    setHasPin(true);
+    setIsPinLocked(false);
+    showToast('4-digit App Lock PIN enabled');
+  }
+
+  async function unlockWithPin(pin) {
+    const stored = localStorage.getItem(PIN_HASH_KEY);
+    if (!stored) {
+      setIsPinLocked(false);
+      return true;
     }
-    return { user: localUser };
+    const hashed = await hashPin(pin);
+    if (hashed === stored) {
+      setIsPinLocked(false);
+      return true;
+    }
+    throw new Error('Incorrect PIN');
+  }
+
+  function removeAppPin() {
+    localStorage.removeItem(PIN_HASH_KEY);
+    setHasPin(false);
+    setIsPinLocked(false);
+    showToast('App Lock PIN removed');
+  }
+
+  function lockAppNow() {
+    if (hasPin) setIsPinLocked(true);
   }
 
   async function resetPassword(email) {
@@ -466,8 +500,12 @@ export function FinanceProvider({ children }) {
     if (isSupabaseConfigured && supabase && !isDemoMode) {
       await supabase.auth.signOut();
     }
-    localStorage.removeItem(LOCAL_USER_KEY);
-    localStorage.removeItem(DEMO_STORAGE_KEY);
+    // Wipe all cached financial data on sign out to prevent local data leaks
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('pennywise_') || key.startsWith('sb-')) {
+        localStorage.removeItem(key);
+      }
+    }
     setUser(null);
     setIsDemoMode(false);
     setState(EMPTY_USER_STATE);
@@ -563,12 +601,16 @@ export function FinanceProvider({ children }) {
     await updateProfile({ custom_categories: nextCats });
   }
 
-  // Transactions (with duplicate submission guard; allows negative values & never blocks on budget limits)
+  // Transactions (with duplicate submission guard & input sanitization; allows negative values)
   async function addTransaction(txInput) {
-    const amount = Number(txInput.amount);
+    const amount = sanitizeAmount(txInput.amount);
     if (Number.isNaN(amount) || amount === 0) throw new Error('Amount cannot be 0');
 
-    const fingerprint = `${txInput.type}|${amount}|${txInput.category}|${txInput.description.trim()}|${txInput.date}`;
+    const safeDesc = sanitizeText(txInput.description, 120) || sanitizeText(txInput.category, 50);
+    const safeCat = sanitizeText(txInput.category, 50) || 'Other';
+    const safeNotes = sanitizeText(txInput.notes, 240);
+
+    const fingerprint = `${txInput.type}|${amount}|${safeCat}|${safeDesc}|${txInput.date}`;
     const now = Date.now();
     if (
       lastTxFingerprintRef.current.key === fingerprint &&
@@ -582,10 +624,10 @@ export function FinanceProvider({ children }) {
       id: genId('tx'),
       amount,
       type: txInput.type,
-      category: txInput.category,
-      description: txInput.description.trim(),
+      category: safeCat,
+      description: safeDesc,
       date: txInput.date || toISODate(new Date()),
-      notes: txInput.notes?.trim() || '',
+      notes: safeNotes,
       goal_id: txInput.goal_id || null,
       created_at: new Date().toISOString(),
     };
@@ -1017,6 +1059,8 @@ export function FinanceProvider({ children }) {
     isOnline,
     isSyncing,
     isHydrating,
+    hasPin,
+    isPinLocked,
     pendingSyncCount: syncQueue.length,
     toast,
     showToast,
@@ -1029,6 +1073,10 @@ export function FinanceProvider({ children }) {
     signUp,
     signIn,
     signOut,
+    setAppPin,
+    unlockWithPin,
+    removeAppPin,
+    lockAppNow,
     resetPassword,
     enterDemoMode,
     resetDemoData,

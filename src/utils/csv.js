@@ -1,12 +1,16 @@
 import { formatDateDDMMYYYY } from './format';
 
 /**
- * Export transactions array to a downloadable CSV file.
+ * Export transactions array to a downloadable CSV file (protected against CSV formula injection).
  */
 export function exportTransactionsCSV(transactions = [], filename = 'project-x-transactions.csv') {
   const headers = ['Date', 'Type', 'Category', 'Description', 'Amount', 'Notes'];
   const escapeCell = (val) => {
-    const str = String(val ?? '');
+    let str = String(val ?? '');
+    // Prevent spreadsheet formula injection (=, +, -, @, tab, CR)
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = `'${str}`;
+    }
     if (str.includes(',') || str.includes('"') || str.includes('\n')) {
       return `"${str.replace(/"/g, '""')}"`;
     }
