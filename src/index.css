@@ -8,8 +8,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F8F9FB;
-    color: #1E293B;
+    background-color: #F7F7FA;
+    color: #0F172A;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
   }
@@ -23,7 +23,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -32,7 +31,6 @@
   scrollbar-width: none;
 }
 
-/* Safe area padding for Android/iOS bottom nav */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -62,45 +60,27 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #E2E8F0 25%, #F8F9FB 50%, #E2E8F0 75%);
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
-@keyframes indeterminateBar {
-  0% {
-    transform: translateX(-100%) scaleX(0.35);
-  }
-  50% {
-    transform: translateX(35%) scaleX(0.55);
-  }
-  100% {
-    transform: translateX(120%) scaleX(0.35);
-  }
-}
-
-.animate-indeterminate {
-  animation: indeterminateBar 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* Bubble Pop Navbar Animation */
 @keyframes bubblePop {
   0% {
-    transform: translateY(0) scale(0.85);
+    transform: translateY(0) scale(0.86);
   }
   55% {
-    transform: translateY(-8px) scale(1.18);
+    transform: translateY(-7px) scale(1.16);
   }
   100% {
-    transform: translateY(-6px) scale(1.1);
+    transform: translateY(-5px) scale(1.08);
   }
 }
 
 .animate-bubble-pop {
-  animation: bubblePop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: bubblePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-/* Worm Pagination Loader */
 @keyframes wormSlide {
   0% {
     left: 0px;
@@ -136,7 +116,6 @@
   animation: wormSlide 1.35s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
-/* 3D Flip Utilities */
 .perspective-1000 {
   perspective: 1000px;
 }

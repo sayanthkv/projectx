@@ -1,12 +1,12 @@
-const CACHE_NAME = 'project-x-cache-v13';
+const CACHE_NAME = 'project-x-cache-v14';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg?v=13',
+  '/favicon.svg?v=14',
   '/icon-192.png',
   '/icon-512.png',
-  '/icon.svg?v=13',
+  '/icon.svg?v=14',
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +32,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Skip Supabase API requests from static cache
   if (url.hostname.includes('supabase.co')) return;
 
   if (request.mode === 'navigate') {
