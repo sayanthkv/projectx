@@ -71,6 +71,8 @@ export function FinanceProvider({ children }) {
   const [syncQueue, setSyncQueue] = useState([]);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isHydrating, setIsHydrating] = useState(false);
+  const [hasHydrated, setHasHydrated] = useState(false);
+  const hydratedUidRef = useRef(null);
   const [toast, setToast] = useState(null);
   const [hasPin, setHasPin] = useState(() => Boolean(localStorage.getItem(PIN_HASH_KEY)));
   const [isPinLocked, setIsPinLocked] = useState(() => Boolean(localStorage.getItem(PIN_HASH_KEY)));
@@ -109,8 +111,10 @@ export function FinanceProvider({ children }) {
         const { data } = await supabase.auth.getSession();
         if (mounted && data?.session?.user) {
           setUser(data.session.user);
+          hydratedUidRef.current = data.session.user.id;
           await loadUserState(data.session.user.id);
         } else if (mounted) {
+          setHasHydrated(true);
           // Check if user was in demo mode previously
           const savedDemo = localStorage.getItem(DEMO_STORAGE_KEY);
           if (savedDemo) {
@@ -145,6 +149,7 @@ export function FinanceProvider({ children }) {
             }
           }
         }
+        if (mounted) setHasHydrated(true);
       }
       if (mounted) setAuthLoading(false);
     }
@@ -152,13 +157,23 @@ export function FinanceProvider({ children }) {
     init();
 
     if (isSupabaseConfigured && supabase) {
-      const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const { data: sub } = supabase.auth.onAuthStateChange(async (event, session) => {
         if (!mounted) return;
+        if (event === 'TOKEN_REFRESHED') return;
         if (session?.user) {
+          const isSameUser = hydratedUidRef.current === session.user.id;
           setUser(session.user);
           setIsDemoMode(false);
-          await loadUserState(session.user.id);
+          if (!isSameUser) {
+            hydratedUidRef.current = session.user.id;
+            setHasHydrated(false);
+            await loadUserState(session.user.id, { silent: false });
+          } else {
+            await loadUserState(session.user.id, { silent: true });
+          }
         } else {
+          hydratedUidRef.current = null;
+          setHasHydrated(true);
           setUser(null);
         }
       });
@@ -182,20 +197,25 @@ export function FinanceProvider({ children }) {
     }
   }, [state, isDemoMode, user, authLoading]);
 
-  async function loadUserState(uid) {
+  async function loadUserState(uid, { silent = false } = {}) {
     const cacheKey = `pennywise_data_${uid}`;
-    const cachedRaw = localStorage.getItem(cacheKey);
-    if (cachedRaw) {
-      try {
-        setState(JSON.parse(cachedRaw));
-      } catch {
-        // ignore
+    if (!silent) {
+      const cachedRaw = localStorage.getItem(cacheKey);
+      if (cachedRaw) {
+        try {
+          setState(JSON.parse(cachedRaw));
+        } catch {
+          // ignore
+        }
       }
     }
 
-    if (!isSupabaseConfigured || !supabase || !navigator.onLine) return;
+    if (!isSupabaseConfigured || !supabase || !navigator.onLine) {
+      setHasHydrated(true);
+      return;
+    }
 
-    setIsHydrating(true);
+    if (!silent) setIsHydrating(true);
     try {
       const [
         profRes,
@@ -243,7 +263,8 @@ export function FinanceProvider({ children }) {
     } catch (err) {
       console.warn('Supabase load fallback to local cache:', err);
     } finally {
-      setIsHydrating(false);
+      if (!silent) setIsHydrating(false);
+      setHasHydrated(true);
     }
   }
 
@@ -308,7 +329,7 @@ export function FinanceProvider({ children }) {
         localStorage.setItem(`pennywise_queue_${user.id}`, JSON.stringify(remaining));
         if (remaining.length === 0) showToast('All offline changes synced');
       }
-      await loadUserState(user.id);
+      await loadUserState(user.id, { silent: true });
     } finally {
       setIsSyncing(false);
     }
@@ -320,12 +341,12 @@ export function FinanceProvider({ children }) {
     }
   }, [isOnline]);
 
-  // Auto-refresh from Supabase on focus/visibility, 20s poll, and Realtime changes
+  // Auto-refresh from Supabase silently on focus/visibility, 20s poll, and Realtime changes
   useEffect(() => {
     if (!user?.id || isDemoMode || !isSupabaseConfigured || !supabase) return;
     const handleRefresh = () => {
       if (document.visibilityState === 'visible' && navigator.onLine) {
-        loadUserState(user.id);
+        loadUserState(user.id, { silent: true });
       }
     };
     window.addEventListener('focus', handleRefresh);
@@ -333,7 +354,7 @@ export function FinanceProvider({ children }) {
 
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible' && navigator.onLine) {
-        loadUserState(user.id);
+        loadUserState(user.id, { silent: true });
       }
     }, 20000);
 
@@ -342,17 +363,17 @@ export function FinanceProvider({ children }) {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'transactions', filter: `user_id=eq.${user.id}` },
-        () => loadUserState(user.id)
+        () => loadUserState(user.id, { silent: true })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'savings_goals', filter: `user_id=eq.${user.id}` },
-        () => loadUserState(user.id)
+        () => loadUserState(user.id, { silent: true })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` },
-        () => loadUserState(user.id)
+        () => loadUserState(user.id, { silent: true })
       )
       .subscribe();
 
@@ -374,6 +395,8 @@ export function FinanceProvider({ children }) {
       });
       if (error) throw error;
       if (data?.user) {
+        hydratedUidRef.current = data.user.id;
+        setHasHydrated(true);
         setUser(data.user);
         setIsDemoMode(false);
         setState({
@@ -387,6 +410,8 @@ export function FinanceProvider({ children }) {
     // Local personal account fallback when Supabase keys are not set
     const localUser = { id: `local-${email.toLowerCase()}`, email, name };
     localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(localUser));
+    hydratedUidRef.current = localUser.id;
+    setHasHydrated(true);
     setUser(localUser);
     setIsDemoMode(false);
     const existing = localStorage.getItem(`pennywise_data_${localUser.id}`);
@@ -450,6 +475,8 @@ export function FinanceProvider({ children }) {
     }
 
     localStorage.removeItem(LOGIN_GUARD_KEY);
+    hydratedUidRef.current = data.user.id;
+    setHasHydrated(false);
     setUser(data.user);
     setIsDemoMode(false);
     await loadUserState(data.user.id);
@@ -510,6 +537,8 @@ export function FinanceProvider({ children }) {
         localStorage.removeItem(key);
       }
     }
+    hydratedUidRef.current = null;
+    setHasHydrated(false);
     setUser(null);
     setIsDemoMode(false);
     setState(EMPTY_USER_STATE);
@@ -1149,6 +1178,7 @@ export function FinanceProvider({ children }) {
     isOnline,
     isSyncing,
     isHydrating,
+    hasHydrated,
     hasPin,
     isPinLocked,
     pendingSyncCount: syncQueue.length,

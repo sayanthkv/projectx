@@ -18,7 +18,7 @@ import {
 } from './utils/backNavigation';
 
 function AppShell() {
-  const { user, authLoading, isHydrating, isPinLocked, state } = useFinance();
+  const { user, authLoading, isHydrating, hasHydrated, isPinLocked, state } = useFinance();
   const [activeTab, setActiveTab] = useState(() => getInitialTab());
   const [txModal, setTxModal] = useState({ open: false, type: 'expense', editTx: null });
 
@@ -35,7 +35,7 @@ function AppShell() {
   }
 
   const initialHydrationPending =
-    Boolean(user) && isHydrating && state.transactions.length === 0 && !state.profile.onboarding_completed;
+    Boolean(user) && !hasHydrated && isHydrating && state.transactions.length === 0 && !state.profile.onboarding_completed;
 
   if (authLoading || initialHydrationPending) {
     return (
@@ -53,7 +53,7 @@ function AppShell() {
     return <PinLockScreen />;
   }
 
-  const needsOnboarding = !isHydrating && !state.profile.onboarding_completed;
+  const needsOnboarding = hasHydrated && !state.profile.onboarding_completed;
 
   function openAddTx(type = 'expense') {
     setTxModal({ open: true, type, editTx: null });

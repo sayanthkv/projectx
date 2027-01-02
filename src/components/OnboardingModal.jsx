@@ -44,7 +44,7 @@ export default function OnboardingModal() {
 
   return (
     <div className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center gap-2.5 mb-2">
           <div className="w-9 h-9 rounded-xl bg-zinc-100 text-zinc-900 flex items-center justify-center">
             <Sparkles className="w-5 h-5" />
@@ -149,6 +149,7 @@ export default function OnboardingModal() {
             </label>
             <input
               type="number"
+              inputMode="decimal"
               step="0.01"
               required
               value={form.opening_balance}
@@ -163,6 +164,7 @@ export default function OnboardingModal() {
               <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Monthly Income</label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="0.01"
                 required
                 value={form.monthly_income}
@@ -175,6 +177,7 @@ export default function OnboardingModal() {
               <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Monthly Budget</label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="0.01"
                 required
                 value={form.monthly_budget}
@@ -187,6 +190,7 @@ export default function OnboardingModal() {
               <label className="block text-[11px] font-semibold text-zinc-600 mb-1">Daily Budget</label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="0.01"
                 required
                 value={form.daily_budget}
