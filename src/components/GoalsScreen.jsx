@@ -7,7 +7,7 @@ import { getGoalIcon } from '../utils/icons';
 
 const PRIORITY_LABELS = {
   top: { label: 'Top Priority', badge: 'bg-zinc-950 text-white' },
-  high: { label: 'High', badge: 'bg-zinc-100 text-zinc-900 border border-zinc-200' },
+  high: { label: 'High', badge: 'bg-sky-50 text-sky-700 border border-sky-200' },
   medium: { label: 'Medium', badge: 'bg-zinc-100 text-zinc-600' },
   low: { label: 'Low', badge: 'bg-zinc-50 text-zinc-400' },
 };
@@ -260,7 +260,7 @@ export default function GoalsScreen() {
                     <div className="h-2.5 w-full bg-zinc-100 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
-                          metrics.pct >= 100 ? 'bg-zinc-900' : 'bg-zinc-950'
+                          metrics.pct >= 100 ? 'bg-emerald-600' : 'bg-sky-600'
                         }`}
                         style={{ width: `${metrics.pct}%` }}
                       />

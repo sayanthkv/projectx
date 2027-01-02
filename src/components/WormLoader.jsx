@@ -14,7 +14,7 @@ export default function WormLoader({ label = '', compact = false }) {
         <span className="w-2 h-2 rounded-full bg-zinc-300" />
         <span className="w-2 h-2 rounded-full bg-zinc-300" />
         <span className="w-2 h-2 rounded-full bg-zinc-300" />
-        <span className="worm-pill absolute top-1/2 -tranzinc-y-1/2 h-2 rounded-full bg-zinc-950 shadow-xs shadow-zinc-950/25" />
+        <span className="worm-pill absolute top-1/2 -translate-y-1/2 h-2 rounded-full bg-zinc-950 shadow-xs shadow-zinc-950/25" />
       </div>
       {label && (
         <span className="text-xs font-semibold text-zinc-500 tracking-wide">{label}</span>

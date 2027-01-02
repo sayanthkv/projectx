@@ -65,7 +65,7 @@ export default function SavingsScreen({ onNavigate }) {
           <span
             className={`w-8 h-8 rounded-full flex items-center justify-center ${
               reserve.netReserve >= 0
-                ? 'bg-zinc-100 text-zinc-900'
+                ? 'bg-emerald-50 text-emerald-600'
                 : 'bg-rose-50 text-rose-600'
             }`}
           >
@@ -86,7 +86,7 @@ export default function SavingsScreen({ onNavigate }) {
             <p className="text-[11px] text-zinc-500">
               Saved ({reserve.daysUnderLimit} {reserve.daysUnderLimit === 1 ? 'day' : 'days'})
             </p>
-            <p className="text-sm font-bold tabular-nums text-zinc-900 mt-0.5">
+            <p className="text-sm font-bold tabular-nums text-emerald-600 mt-0.5">
               +{formatCurrency(reserve.totalSaved, currency)}
             </p>
           </div>
@@ -137,7 +137,7 @@ export default function SavingsScreen({ onNavigate }) {
               type="button"
               onClick={handleOneTapSweep}
               disabled={sweeping}
-              className="w-full py-3.5 px-4 rounded-2xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold shadow-md shadow-zinc-950/20 flex items-center justify-between gap-2 transition disabled:opacity-60"
+              className="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-md shadow-sky-600/20 flex items-center justify-between gap-2 transition disabled:opacity-60"
             >
               <span className="flex items-center gap-2 truncate">
                 <Sparkles className="w-4 h-4 shrink-0" />
@@ -191,7 +191,7 @@ export default function SavingsScreen({ onNavigate }) {
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                           day.overspent > 0
                             ? 'bg-rose-50 text-rose-600'
-                            : 'bg-zinc-100 text-zinc-900'
+                            : 'bg-emerald-50 text-emerald-600'
                         }`}
                       >
                         {day.overspent > 0 ? (
@@ -212,7 +212,7 @@ export default function SavingsScreen({ onNavigate }) {
 
                     <div className="text-right shrink-0">
                       {day.saved > 0 ? (
-                        <span className="px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-900 text-xs font-bold tabular-nums">
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold tabular-nums">
                           +{formatCurrency(day.saved, currency)} saved
                         </span>
                       ) : day.overspent > 0 ? (

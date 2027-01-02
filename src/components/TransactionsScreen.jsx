@@ -7,16 +7,16 @@ import { calculateCycleComparison } from '../utils/finance';
 import { getCategoryIcon } from '../utils/icons';
 
 const CHART_COLORS = [
-  '#09090B', // obsidian black
-  '#3F3F46', // charcoal
+  '#0284C7', // steel sky
+  '#059669', // jade green
+  '#D97706', // amber gold
+  '#E11D48', // crimson rose
+  '#18181B', // obsidian
+  '#0D9488', // sea teal
+  '#EA580C', // warm rust
+  '#6366F1', // slate violet
+  '#65A30D', // olive
   '#71717A', // zinc
-  '#A1A1AA', // silver
-  '#D4D4D8', // light gray
-  '#E11D48', // rose alert
-  '#F59E0B', // amber alert
-  '#52525B', // graphite
-  '#27272A', // dark zinc
-  '#E4E4E7', // soft gray
 ];
 
 export default function TransactionsScreen({ onEditTx }) {
@@ -107,7 +107,7 @@ export default function TransactionsScreen({ onEditTx }) {
       </div>
 
       <div className="relative">
-        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -tranzinc-y-1/2" />
+        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={search}
@@ -175,7 +175,7 @@ export default function TransactionsScreen({ onEditTx }) {
                   <button
                     type="button"
                     onClick={() => settleLentRecord(item.id)}
-                    className="px-2.5 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-[11px] font-semibold flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1"
                   >
                     <CheckCircle2 className="w-3 h-3" /> Paid
                   </button>
@@ -208,10 +208,10 @@ export default function TransactionsScreen({ onEditTx }) {
                     className={`text-sm font-bold tabular-nums ${
                       typeFilter === 'income'
                         ? cycleCompare.diff >= 0
-                          ? 'text-zinc-900'
+                          ? 'text-emerald-600'
                           : 'text-rose-600'
                         : cycleCompare.diff <= 0
-                          ? 'text-zinc-900'
+                          ? 'text-emerald-600'
                           : 'text-rose-600'
                     }`}
                   >
@@ -328,10 +328,10 @@ export default function TransactionsScreen({ onEditTx }) {
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                           isIncome
-                            ? 'bg-zinc-100 text-zinc-900'
+                            ? 'bg-emerald-50 text-emerald-600'
                             : tx.type === 'savings_transfer'
-                              ? 'bg-zinc-100 text-zinc-900'
-                              : 'bg-zinc-100 text-zinc-600'
+                              ? 'bg-sky-50 text-sky-600'
+                              : 'bg-rose-50 text-rose-600'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -347,7 +347,11 @@ export default function TransactionsScreen({ onEditTx }) {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span
                         className={`text-xs font-bold tabular-nums mr-1 ${
-                          isIncome ? 'text-zinc-900' : 'text-zinc-900'
+                          isIncome
+                            ? 'text-emerald-600'
+                            : tx.type === 'savings_transfer'
+                              ? 'text-sky-600'
+                              : 'text-rose-600'
                         }`}
                       >
                         {isIncome ? '+' : '-'}

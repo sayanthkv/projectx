@@ -46,7 +46,7 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
 
           <div className="flex items-center gap-2">
             {(isSyncing || isHydrating) && (
-              <div className="px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-200 flex items-center">
+              <div className="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 flex items-center">
                 <WormLoader compact />
               </div>
             )}
@@ -59,7 +59,7 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
               <button
                 type="button"
                 onClick={syncNow}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-900 text-[11px] font-semibold"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-semibold"
               >
                 <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
                 Sync ({pendingSyncCount})
@@ -72,12 +72,12 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
         {toast && (
           <div
             role="alert"
-            className={`fixed top-16 left-1/2 -tranzinc-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold shadow-lg max-w-[90vw] flex items-center gap-1.5 animate-fade-up ${
+            className={`fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold shadow-lg max-w-[90vw] flex items-center gap-1.5 animate-fade-up ${
               toast.type === 'error'
                 ? 'bg-rose-600 text-white shadow-rose-600/25'
                 : toast.type === 'warning'
                   ? 'bg-amber-500 text-white shadow-amber-500/25'
-                  : 'bg-zinc-950 text-white shadow-zinc-950/25'
+                  : 'bg-emerald-600 text-white shadow-emerald-600/25'
             }`}
           >
             {toast.type === 'error' ? (
@@ -118,9 +118,9 @@ export default function Layout({ activeTab, onTabChange, onOpenAddTx, children }
               const dist = hoveredIdx === null ? 99 : Math.abs(hoveredIdx - idx);
               const magnifyClass =
                 dist === 0
-                  ? 'scale-120 -tranzinc-y-1'
+                  ? 'scale-120 -translate-y-1'
                   : dist === 1
-                    ? 'scale-105 -tranzinc-y-0.5'
+                    ? 'scale-105 -translate-y-0.5'
                     : 'scale-100';
 
               return (

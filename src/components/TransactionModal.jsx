@@ -162,9 +162,9 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
 
   const submitBtnColor =
     type === 'income'
-      ? 'bg-zinc-950 hover:bg-zinc-800 shadow-zinc-950/20'
+      ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
       : type === 'savings_transfer'
-        ? 'bg-zinc-950 hover:bg-zinc-800 shadow-zinc-950/20'
+        ? 'bg-sky-600 hover:bg-sky-700 shadow-sky-600/20'
         : 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20';
 
   return (
@@ -187,8 +187,8 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
           <div className="grid grid-cols-3 gap-1.5 p-1 bg-zinc-100 rounded-2xl mb-4">
             {[
               { id: 'expense', label: 'Expense', active: 'bg-rose-600 text-white shadow-xs' },
-              { id: 'income', label: 'Income', active: 'bg-zinc-950 text-white shadow-xs' },
-              { id: 'savings_transfer', label: 'To Goal', active: 'bg-zinc-950 text-white shadow-xs' },
+              { id: 'income', label: 'Income', active: 'bg-emerald-600 text-white shadow-xs' },
+              { id: 'savings_transfer', label: 'To Goal', active: 'bg-sky-600 text-white shadow-xs' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -275,7 +275,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                 >
                   <div
                     className={`w-4.5 h-4.5 rounded-full bg-white shadow-xs transition-transform ${
-                      isSplitOrLent ? 'tranzinc-x-4.5' : 'tranzinc-x-0'
+                      isSplitOrLent ? 'translate-x-4.5' : 'translate-x-0'
                     }`}
                   />
                 </button>

@@ -6,9 +6,9 @@ import { calculateDailySavings } from '../utils/finance';
 import { getCategoryIcon } from '../utils/icons';
 
 function getBudgetBarColor(pct, remaining) {
-  if (remaining < 0 || pct >= 100) return 'bg-rose-500';
+  if (remaining < 0 || pct >= 100) return 'bg-rose-600';
   if (pct >= 75) return 'bg-amber-500';
-  return 'bg-zinc-900';
+  return 'bg-emerald-600';
 }
 
 export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
@@ -78,7 +78,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
           </div>
           <div>
             <p className="text-[11px] text-zinc-400">In Goals</p>
-            <p className="text-sm font-bold tabular-nums text-zinc-300 mt-0.5">
+            <p className="text-sm font-bold tabular-nums text-sky-300 mt-0.5">
               {formatCurrency(balances.totalSaved, currency)}
             </p>
           </div>
@@ -100,9 +100,9 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
         <button
           type="button"
           onClick={() => onOpenAddTx('income')}
-          className="py-3 px-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs text-zinc-800 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-zinc-100 active:scale-98 transition"
+          className="py-3 px-4 rounded-2xl bg-white border border-zinc-200/80 shadow-xs text-zinc-800 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-emerald-50/40 active:scale-98 transition"
         >
-          <span className="w-7 h-7 rounded-full bg-zinc-100 text-zinc-900 flex items-center justify-center">
+          <span className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <ArrowDownLeft className="w-4 h-4" />
           </span>
           Add Income
@@ -160,7 +160,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
                 ? 'text-rose-600'
                 : dailyPct >= 75
                   ? 'text-amber-600'
-                  : 'text-zinc-900'
+                  : 'text-emerald-600'
             }`}
           >
             {smartBudget.todayRemaining >= 0
@@ -174,7 +174,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
               onClick={() => onNavigate('savings')}
               className={`mt-1 w-full px-3 py-2 rounded-xl border flex items-center justify-between text-[11px] font-semibold transition ${
                 dailySavings.netReserve >= 0
-                  ? 'bg-zinc-100 border-zinc-200 text-zinc-900 hover:bg-zinc-200/70'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100/70'
                   : 'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100/60'
               }`}
             >
@@ -225,7 +225,7 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
                 ? 'text-rose-600'
                 : monthlyPct >= 80
                   ? 'text-amber-600'
-                  : 'text-zinc-900'
+                  : 'text-emerald-600'
             }`}
           >
             {smartBudget.monthlyRemaining >= 0
@@ -263,10 +263,10 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                         isIncome
-                          ? 'bg-zinc-100 text-zinc-900'
+                          ? 'bg-emerald-50 text-emerald-600'
                           : tx.type === 'savings_transfer'
-                            ? 'bg-zinc-100 text-zinc-900'
-                            : 'bg-zinc-100 text-zinc-600'
+                            ? 'bg-sky-50 text-sky-600'
+                            : 'bg-rose-50 text-rose-600'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -282,7 +282,11 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
                   </div>
                   <p
                     className={`text-xs font-bold tabular-nums shrink-0 ${
-                      isIncome ? 'text-zinc-900' : 'text-zinc-900'
+                      isIncome
+                        ? 'text-emerald-600'
+                        : tx.type === 'savings_transfer'
+                          ? 'text-sky-600'
+                          : 'text-rose-600'
                     }`}
                   >
                     {isIncome ? '+' : '-'}

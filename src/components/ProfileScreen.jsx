@@ -226,7 +226,7 @@ export default function ProfileScreen() {
           type="button"
           onClick={syncNow}
           disabled={!isOnline}
-          className="py-2.5 px-3 rounded-xl bg-zinc-100 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+          className="py-2.5 px-3 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/70 text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           {pendingSyncCount > 0 ? `Sync (${pendingSyncCount})` : 'Sync Cloud'}

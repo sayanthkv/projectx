@@ -76,7 +76,7 @@ export default function AuthScreen() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -tranzinc-y-1/2 text-zinc-400 hover:text-zinc-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -110,7 +110,7 @@ export default function AuthScreen() {
 
         <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-center gap-1.5 text-[11px]">
           {isSupabaseConfigured ? (
-            <span className="inline-flex items-center gap-1 text-zinc-900 font-semibold">
+            <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
               <Cloud className="w-3.5 h-3.5" /> Cloud Sync Enabled
             </span>
           ) : (
