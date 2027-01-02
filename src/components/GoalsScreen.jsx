@@ -116,6 +116,19 @@ export default function GoalsScreen() {
       return;
     }
 
+    if (
+      transferModal.type === 'deposit' &&
+      modalGoalTarget > 0 &&
+      parsed - modalGoalRemaining > 0.001
+    ) {
+      setTransferErr(
+        modalGoalRemaining <= 0
+          ? 'This goal has already reached its target limit.'
+          : `Cannot exceed goal limit. Remaining needed: ${formatCurrency(modalGoalRemaining, currency)}.`
+      );
+      return;
+    }
+
     setTransferSubmitting(true);
     try {
       await contributeToGoal(transferModal.goal.id, parsed, transferModal.type);
@@ -324,13 +337,19 @@ export default function GoalsScreen() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openTransferModal(goal, 'deposit')}
-                    className="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/70 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-                  >
-                    <ArrowUpCircle className="w-4 h-4" /> Add Money
-                  </button>
+                  {metrics.remaining <= 0 ? (
+                    <div className="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold text-center">
+                      Goal Reached (100% Limit)
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openTransferModal(goal, 'deposit')}
+                      className="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/70 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                    >
+                      <ArrowUpCircle className="w-4 h-4" /> Add Money
+                    </button>
+                  )}
                 </div>
 
                 {/* Back Face (3D Flip Menu) */}
@@ -353,11 +372,12 @@ export default function GoalsScreen() {
                   <div className="grid grid-cols-2 gap-2 my-auto">
                     <button
                       type="button"
+                      disabled={metrics.remaining <= 0}
                       onClick={() => {
                         setFlippedGoals((p) => ({ ...p, [goal.id]: false }));
                         openTransferModal(goal, 'deposit');
                       }}
-                      className="py-2.5 rounded-xl bg-zinc-100 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1"
+                      className="py-2.5 rounded-xl bg-zinc-100 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-40"
                     >
                       <ArrowUpCircle className="w-3.5 h-3.5" /> Add Money
                     </button>
@@ -537,7 +557,7 @@ export default function GoalsScreen() {
                   </h3>
                   <p className="text-xs text-zinc-500 mt-0.5">
                     {transferModal.type === 'deposit'
-                      ? `Deducted from Available Balance (${formatCurrency(balances.availableBalance, currency)})`
+                      ? `Remaining to limit: ${formatCurrency(modalGoalRemaining, currency)} • Balance: ${formatCurrency(balances.availableBalance, currency)}`
                       : `Returned to Available Balance (Saved: ${formatCurrency(modalGoalCurrent, currency)})`}
                   </p>
                 </div>
@@ -558,6 +578,13 @@ export default function GoalsScreen() {
                     type="number"
                     inputMode="decimal"
                     min="0.01"
+                    max={
+                      transferModal.type === 'deposit' && modalGoalTarget > 0
+                        ? modalGoalRemaining
+                        : transferModal.type === 'withdrawal'
+                          ? modalGoalCurrent
+                          : undefined
+                    }
                     step="0.01"
                     required
                     autoFocus
@@ -577,8 +604,15 @@ export default function GoalsScreen() {
                       key={val}
                       type="button"
                       onClick={() => {
-                        const next = (Number(transferAmount) || 0) + val;
-                        setTransferAmount(String(next));
+                        const rawNext = (Number(transferAmount) || 0) + val;
+                        const cap =
+                          transferModal.type === 'deposit' && modalGoalTarget > 0
+                            ? modalGoalRemaining
+                            : transferModal.type === 'withdrawal'
+                              ? modalGoalCurrent
+                              : Infinity;
+                        const next = Math.min(rawNext, cap);
+                        setTransferAmount(next > 0 ? String(next) : '');
                         if (transferErr) setTransferErr('');
                       }}
                       className="px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:border-zinc-400 hover:text-zinc-900 shrink-0 transition"

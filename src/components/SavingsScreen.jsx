@@ -28,9 +28,33 @@ export default function SavingsScreen({ onNavigate }) {
   );
 
   const priorityGoal = useMemo(
-    () => orderedGoals.find((g) => Number(g.current_amount) < Number(g.target_amount)) || orderedGoals[0] || null,
+    () =>
+      orderedGoals.find(
+        (g) => (Number(g.target_amount) || 0) - (Number(g.current_amount) || 0) > 0
+      ) || null,
     [orderedGoals]
   );
+
+  const priorityGoalRemaining = priorityGoal
+    ? Math.max(
+        0,
+        Math.round(
+          ((Number(priorityGoal.target_amount) || 0) -
+            (Number(priorityGoal.current_amount) || 0) +
+            Number.EPSILON) *
+            100
+        ) / 100
+      )
+    : 0;
+
+  const otherIncompleteGoals = useMemo(() => {
+    if (!priorityGoal) return [];
+    return orderedGoals.filter(
+      (g) =>
+        g.id !== priorityGoal.id &&
+        (Number(g.target_amount) || 0) - (Number(g.current_amount) || 0) > 0
+    );
+  }, [orderedGoals, priorityGoal]);
 
   const filteredDays = useMemo(() => {
     if (filter === 'saved') return reserve.days.filter((d) => d.saved > 0);
@@ -39,31 +63,26 @@ export default function SavingsScreen({ onNavigate }) {
   }, [reserve.days, filter]);
 
   async function handleOneTapSweep() {
-    if (!priorityGoal || reserve.netReserve <= 0 || sweeping) return;
+    if (!priorityGoal || priorityGoalRemaining <= 0 || reserve.netReserve <= 0 || sweeping) return;
 
-    const goalRemaining = Math.max(
-      0,
-      Number(priorityGoal.target_amount) - Number(priorityGoal.current_amount)
-    );
-    const otherGoals = orderedGoals.filter((g) => g.id !== priorityGoal.id);
-
-    // If sweep exceeds what priority goal needs AND other goals exist, ask where the rest should go
-    if (goalRemaining > 0 && reserve.netReserve > goalRemaining && otherGoals.length > 0) {
+    // If sweep exceeds what priority goal needs AND other incomplete goals exist, ask where the rest goes
+    if (reserve.netReserve > priorityGoalRemaining && otherIncompleteGoals.length > 0) {
       setSplitSweepModal({
         primaryGoal: priorityGoal,
-        fillAmt: goalRemaining,
-        leftover: reserve.netReserve - goalRemaining,
-        otherGoals,
+        fillAmt: priorityGoalRemaining,
+        leftover: Math.round((reserve.netReserve - priorityGoalRemaining + Number.EPSILON) * 100) / 100,
+        otherGoals: otherIncompleteGoals,
       });
       return;
     }
 
-    // Otherwise (fits within goal OR no other goals exist), keep all in the sweep to priorityGoal
+    // Never exceed goal limit; any leftover stays in Daily Reserve
+    const sweepAmt = Math.min(reserve.netReserve, priorityGoalRemaining);
     setSweeping(true);
     try {
       await contributeToGoal(
         priorityGoal.id,
-        reserve.netReserve,
+        sweepAmt,
         'deposit',
         '1-tap Daily Reserve sweep'
       );
@@ -76,25 +95,30 @@ export default function SavingsScreen({ onNavigate }) {
     if (!splitSweepModal || sweeping) return;
     setSweeping(true);
     try {
-      if (restGoalId === splitSweepModal.primaryGoal.id) {
-        // Keep full amount in primary goal sweep
-        await contributeToGoal(
-          splitSweepModal.primaryGoal.id,
-          splitSweepModal.fillAmt + splitSweepModal.leftover,
-          'deposit',
-          '1-tap Daily Reserve sweep'
-        );
-      } else {
-        await contributeToGoal(
-          splitSweepModal.primaryGoal.id,
-          splitSweepModal.fillAmt,
-          'deposit',
-          'Daily Reserve sweep (goal completed)'
-        );
-        if (restGoalId) {
+      await contributeToGoal(
+        splitSweepModal.primaryGoal.id,
+        splitSweepModal.fillAmt,
+        'deposit',
+        'Daily Reserve sweep (goal completed)'
+      );
+      if (restGoalId && restGoalId !== 'keep_in_reserve') {
+        const target = splitSweepModal.otherGoals.find((g) => g.id === restGoalId);
+        const targetRem = target
+          ? Math.max(
+              0,
+              Math.round(
+                ((Number(target.target_amount) || 0) -
+                  (Number(target.current_amount) || 0) +
+                  Number.EPSILON) *
+                  100
+              ) / 100
+            )
+          : splitSweepModal.leftover;
+        const overflowAmt = Math.min(splitSweepModal.leftover, targetRem);
+        if (overflowAmt > 0) {
           await contributeToGoal(
             restGoalId,
-            splitSweepModal.leftover,
+            overflowAmt,
             'deposit',
             'Daily Reserve sweep (overflow)'
           );
@@ -171,6 +195,13 @@ export default function SavingsScreen({ onNavigate }) {
           </div>
         </div>
 
+        {reserve.sweptReserve > 0 && (
+          <div className="mt-3 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-medium text-sky-700 flex items-center justify-between">
+            <span>Already swept to goals this cycle</span>
+            <span className="font-bold tabular-nums">-{formatCurrency(reserve.sweptReserve, currency)}</span>
+          </div>
+        )}
+
         {reserve.totalExtraUsed > 0 && (
           <div className="mt-3 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-medium text-rose-600">
             Used <span className="font-bold">{formatCurrency(reserve.totalExtraUsed, currency)}</span> extra from{' '}
@@ -207,13 +238,26 @@ export default function SavingsScreen({ onNavigate }) {
               <span className="flex items-center gap-2 truncate">
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span className="truncate">
-                  Sweep {formatCurrency(reserve.netReserve, currency)} → {priorityGoal.name}
+                  Sweep{' '}
+                  {formatCurrency(
+                    reserve.netReserve > priorityGoalRemaining && otherIncompleteGoals.length === 0
+                      ? priorityGoalRemaining
+                      : reserve.netReserve,
+                    currency
+                  )}{' '}
+                  → {priorityGoal.name}
                 </span>
               </span>
               <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold shrink-0">
                 1-Tap
               </span>
             </button>
+          )}
+          {reserve.netReserve > 0 && !priorityGoal && orderedGoals.length > 0 && (
+            <div className="px-3.5 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-700">
+              All goals are at 100% of their limits. Create a new goal to sweep your remaining{' '}
+              <span className="font-bold">{formatCurrency(reserve.netReserve, currency)}</span>.
+            </div>
           )}
 
           {/* Filter Pills */}
@@ -339,6 +383,7 @@ export default function SavingsScreen({ onNavigate }) {
               <div className="space-y-2 max-h-56 overflow-y-auto">
                 {splitSweepModal.otherGoals.map((g) => {
                   const rem = Math.max(0, Number(g.target_amount) - Number(g.current_amount));
+                  const assignAmt = Math.min(splitSweepModal.leftover, rem);
                   return (
                     <button
                       key={g.id}
@@ -354,7 +399,7 @@ export default function SavingsScreen({ onNavigate }) {
                         </p>
                       </div>
                       <span className="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[11px] font-semibold">
-                        +{formatCurrency(splitSweepModal.leftover, currency)}
+                        +{formatCurrency(assignAmt, currency)}
                       </span>
                     </button>
                   );
@@ -363,10 +408,11 @@ export default function SavingsScreen({ onNavigate }) {
                 <button
                   type="button"
                   disabled={sweeping}
-                  onClick={() => handleConfirmSplitSweep(splitSweepModal.primaryGoal.id)}
+                  onClick={() => handleConfirmSplitSweep('keep_in_reserve')}
                   className="w-full p-3 rounded-2xl bg-zinc-950 text-white text-xs font-semibold text-center"
                 >
-                  Keep all in {splitSweepModal.primaryGoal.name} sweep
+                  Only fill {splitSweepModal.primaryGoal.name} (keep{' '}
+                  {formatCurrency(splitSweepModal.leftover, currency)} in Reserve)
                 </button>
               </div>
 

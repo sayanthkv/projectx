@@ -780,13 +780,31 @@ export function FinanceProvider({ children }) {
     if (!goal) throw new Error('Goal not found');
 
     const currentAmt = Number(goal.current_amount) || 0;
+    const targetAmt = Number(goal.target_amount) || 0;
+    const remainingToLimit = Math.max(
+      0,
+      Math.round((targetAmt - currentAmt + Number.EPSILON) * 100) / 100
+    );
+
+    if (type === 'deposit' && targetAmt > 0) {
+      if (remainingToLimit <= 0) {
+        throw new Error(`${goal.name} has already reached its target limit`);
+      }
+      if (amount - remainingToLimit > 0.001) {
+        throw new Error(
+          `Cannot exceed goal limit. You only need ${formatCurrency(remainingToLimit, state.profile.currency)} more`
+        );
+      }
+    }
 
     if (type === 'withdrawal' && amount > currentAmt) {
       throw new Error('Withdrawal exceeds current saved amount in this goal');
     }
 
     const nextAmount =
-      type === 'deposit' ? currentAmt + amount : currentAmt - amount;
+      type === 'deposit'
+        ? Math.round((currentAmt + amount + Number.EPSILON) * 100) / 100
+        : Math.max(0, Math.round((currentAmt - amount + Number.EPSILON) * 100) / 100);
 
     const today = toISODate(new Date());
     const contribution = {

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Plus, Check, Loader2, Users, AlertCircle } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { DEFAULT_INCOME_CATEGORIES } from '../utils/finance';
-import { addDaysISO, toISODate } from '../utils/format';
+import { addDaysISO, formatCurrency, toISODate } from '../utils/format';
 import { getCategoryIcon } from '../utils/icons';
 import { useModalBackHandler } from '../utils/backNavigation';
 
@@ -75,7 +75,10 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
       setDate(todayISO);
       setNotes('');
       setShowNotes(false);
-      setGoalId(state.savings_goals[0]?.id || '');
+      const firstIncomplete = state.savings_goals.find(
+        (g) => (Number(g.target_amount) || 0) - (Number(g.current_amount) || 0) > 0
+      );
+      setGoalId(firstIncomplete?.id || state.savings_goals[0]?.id || '');
     }
   }, [isOpen, editTx, initialType]);
 
@@ -84,10 +87,29 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
   const categories =
     type === 'income' ? DEFAULT_INCOME_CATEGORIES : allExpenseCategories;
 
+  const selectedGoal =
+    type === 'savings_transfer' && !editTx
+      ? state.savings_goals.find((g) => g.id === goalId) || null
+      : null;
+  const selectedGoalRemaining = selectedGoal
+    ? Math.max(
+        0,
+        Math.round(
+          ((Number(selectedGoal.target_amount) || 0) -
+            (Number(selectedGoal.current_amount) || 0) +
+            Number.EPSILON) *
+            100
+        ) / 100
+      )
+    : 0;
+
   function addQuickAmount(val) {
     const current = Number(amount) || 0;
-    const next = current + val;
-    setAmount(String(next));
+    let next = current + val;
+    if (type === 'savings_transfer' && !editTx && selectedGoal && Number(selectedGoal.target_amount) > 0) {
+      next = Math.min(next, selectedGoalRemaining);
+    }
+    setAmount(next > 0 ? String(next) : '');
     if (isSplitOrLent && !owedAmount) {
       setOwedAmount(String(next));
     }
@@ -347,17 +369,30 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
                   No goals yet. Create one in the Goals tab first!
                 </p>
               ) : (
-                <select
-                  value={goalId}
-                  onChange={(e) => setGoalId(e.target.value)}
-                  className="w-full px-3.5 py-3 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm font-semibold text-zinc-800 focus:outline-none"
-                >
-                  {state.savings_goals.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="space-y-1.5">
+                  <select
+                    value={goalId}
+                    onChange={(e) => setGoalId(e.target.value)}
+                    className="w-full px-3.5 py-3 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-sm font-semibold text-zinc-800 focus:outline-none"
+                  >
+                    {state.savings_goals.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </select>
+                  {selectedGoal && Number(selectedGoal.target_amount) > 0 && (
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        selectedGoalRemaining <= 0 ? 'text-emerald-600' : 'text-zinc-500'
+                      }`}
+                    >
+                      {selectedGoalRemaining <= 0
+                        ? 'This goal has reached its 100% target limit.'
+                        : `Remaining needed to limit: ${formatCurrency(selectedGoalRemaining, state.profile.currency || 'INR')}`}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           ) : (

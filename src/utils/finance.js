@@ -315,7 +315,20 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
   const totalExtraUsed = days.reduce((sum, d) => sum + d.overspent, 0);
   const daysUnderLimit = days.filter((d) => d.underLimit).length;
   const daysOverLimit = days.filter((d) => d.overspent > 0).length;
-  const netReserve = totalSaved - totalExtraUsed;
+
+  let sweptReserve = 0;
+  for (const tx of transactions) {
+    if (tx.type !== 'savings_transfer') continue;
+    const d = tx.date?.slice(0, 10);
+    if (!d || d < period.startISO || d > period.endISO) continue;
+    if (String(tx.notes || '').toLowerCase().includes('reserve sweep')) {
+      sweptReserve += Math.max(0, Number(tx.amount) || 0);
+    }
+  }
+  sweptReserve = Math.round((sweptReserve + Number.EPSILON) * 100) / 100;
+
+  const grossReserve = totalSaved - totalExtraUsed;
+  const netReserve = Math.round((grossReserve - sweptReserve + Number.EPSILON) * 100) / 100;
 
   return {
     period,
@@ -324,6 +337,8 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
     todaySaved,
     totalSaved,
     totalExtraUsed,
+    sweptReserve,
+    grossReserve,
     netReserve,
     daysUnderLimit,
     daysOverLimit,
