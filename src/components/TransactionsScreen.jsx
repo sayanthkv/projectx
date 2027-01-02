@@ -3,6 +3,7 @@ import { Search, Pencil, Trash2 } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
+import { calculateCycleComparison } from '../utils/finance';
 import { getCategoryIcon } from '../utils/icons';
 
 const CHART_COLORS = [
@@ -69,6 +70,17 @@ export default function TransactionsScreen({ onEditTx }) {
     };
   }, [filtered, typeFilter]);
 
+  const cycleCompare = useMemo(
+    () =>
+      calculateCycleComparison(
+        state.profile,
+        state.transactions,
+        typeFilter === 'income' ? 'income' : 'expense',
+        new Date()
+      ),
+    [state.profile, state.transactions, typeFilter]
+  );
+
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold text-slate-800">Activity</h1>
@@ -103,6 +115,51 @@ export default function TransactionsScreen({ onEditTx }) {
             {pill.label}
           </button>
         ))}
+      </div>
+
+      {/* This Cycle vs. Last Cycle Strip */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs">
+          <p className="text-[11px] font-medium text-slate-500">
+            {typeFilter === 'income' ? 'Income vs Last Cycle' : 'vs Last Cycle'}
+          </p>
+          {cycleCompare.prevTotal === 0 ? (
+            <p className="text-xs font-semibold text-slate-400 mt-1">No prior cycle data</p>
+          ) : (
+            <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+              <span
+                className={`text-sm font-bold tabular-nums ${
+                  typeFilter === 'income'
+                    ? cycleCompare.diff >= 0
+                      ? 'text-emerald-600'
+                      : 'text-rose-500'
+                    : cycleCompare.diff <= 0
+                      ? 'text-emerald-600'
+                      : 'text-rose-500'
+                }`}
+              >
+                {formatCurrency(Math.abs(cycleCompare.diff), currency)}{' '}
+                {cycleCompare.diff <= 0 ? 'less' : 'more'}
+              </span>
+              {cycleCompare.pctChange !== null && (
+                <span className="text-[10px] font-semibold text-slate-400">
+                  ({cycleCompare.diff > 0 ? '+' : ''}
+                  {cycleCompare.pctChange}%)
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs">
+          <p className="text-[11px] font-medium text-slate-500">
+            {typeFilter === 'income' ? 'Daily Avg Income' : 'Daily Avg Spend'}
+          </p>
+          <p className="text-sm font-bold tabular-nums text-slate-800 mt-1">
+            {formatCurrency(cycleCompare.dailyAvg, currency)}
+            <span className="text-[11px] font-normal text-slate-400">/day</span>
+          </p>
+        </div>
       </div>
 
       {/* Category Breakdown Pie Chart */}

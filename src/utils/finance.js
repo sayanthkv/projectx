@@ -1,4 +1,4 @@
-import { addDaysISO, getBudgetPeriod, toISODate } from './format.js';
+import { addDaysISO, getBudgetPeriod, parseLocalDate, toISODate } from './format.js';
 
 export const DEFAULT_EXPENSE_CATEGORIES = [
   'Food',
@@ -307,5 +307,60 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
     daysOverLimit,
     totalElapsedDays: days.length,
     days: [...days].reverse(), // newest first
+  };
+}
+
+/**
+ * Compare current cycle spending (and daily average) against the previous cycle.
+ */
+export function calculateCycleComparison(
+  profile,
+  transactions = [],
+  targetType = 'expense',
+  refDate = new Date()
+) {
+  const startDay = Number(profile?.budget_start_day) || 14;
+  const current = getBudgetPeriod(
+    refDate,
+    startDay,
+    profile?.cycle_start_date || null,
+    profile?.cycle_end_date || null
+  );
+
+  const prevEndISO = addDaysISO(current.startISO, -1);
+  const prevPeriod = current.isCustomRange
+    ? {
+        startISO: addDaysISO(prevEndISO, -(current.totalDays - 1)),
+        endISO: prevEndISO,
+      }
+    : getBudgetPeriod(parseLocalDate(prevEndISO), startDay);
+
+  let currentTotal = 0;
+  let prevTotal = 0;
+
+  for (const tx of transactions) {
+    if (tx.type !== targetType) continue;
+    const d = tx.date?.slice(0, 10);
+    if (!d) continue;
+    const amt = Number(tx.amount) || 0;
+    if (d >= current.startISO && d <= current.endISO) {
+      currentTotal += amt;
+    } else if (d >= prevPeriod.startISO && d <= prevPeriod.endISO) {
+      prevTotal += amt;
+    }
+  }
+
+  const diff = currentTotal - prevTotal;
+  const pctChange = prevTotal > 0 ? Math.round((diff / prevTotal) * 100) : null;
+  const dailyAvg = current.elapsedDays > 0 ? currentTotal / current.elapsedDays : 0;
+
+  return {
+    current,
+    prevPeriod,
+    currentTotal,
+    prevTotal,
+    diff,
+    pctChange,
+    dailyAvg,
   };
 }
