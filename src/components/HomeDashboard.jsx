@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Calendar, AlertTriangle } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
-import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
+import { formatCurrency, formatDateDDMMYYYY, parseLocalDate, toISODate } from '../utils/format';
 import { calculateDailySavings } from '../utils/finance';
 import { getCategoryIcon } from '../utils/icons';
 
@@ -14,6 +14,20 @@ function getBudgetBarColor(pct, remaining) {
 export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
   const { state, balances, smartBudget, isHydrating } = useFinance();
   const currency = state.profile.currency || 'INR';
+  const [dayKey, setDayKey] = useState(() => toISODate(new Date()));
+
+  useEffect(() => {
+    const syncDay = () => {
+      const nowKey = toISODate(new Date());
+      setDayKey((prev) => (prev === nowKey ? prev : nowKey));
+    };
+    const timer = setInterval(syncDay, 30000);
+    window.addEventListener('focus', syncDay);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', syncDay);
+    };
+  }, []);
 
   const recentTransactions = useMemo(
     () => state.transactions.slice(0, 5),
@@ -21,8 +35,8 @@ export default function HomeDashboard({ onOpenAddTx, onNavigate }) {
   );
 
   const dailySavings = useMemo(
-    () => calculateDailySavings(state.profile, state.transactions, new Date()),
-    [state.profile, state.transactions]
+    () => calculateDailySavings(state.profile, state.transactions, parseLocalDate(dayKey)),
+    [state.profile, state.transactions, dayKey]
   );
 
   const dailyPct = Math.min(100, Math.max(0, smartBudget.dailyUtilizationPct));

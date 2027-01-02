@@ -305,15 +305,15 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
     safety += 1;
   }
 
-  const completedDaysSaved = days
-    .filter((d) => !d.isToday)
-    .reduce((sum, d) => sum + d.saved, 0);
+  const completedDays = days.filter((d) => !d.isToday);
+  const completedDaysSaved = completedDays.reduce((sum, d) => sum + d.saved, 0);
 
   const todayEntry = days.find((d) => d.isToday);
-  const todaySaved = todayEntry ? todayEntry.saved : 0;
-  const totalSaved = completedDaysSaved + todaySaved;
+  const todayPendingReserve = todayEntry ? todayEntry.saved : 0;
+  // Today's unspent limit only moves into Reserve tomorrow (after 11:59 PM local time)
+  const totalSaved = completedDaysSaved;
   const totalExtraUsed = days.reduce((sum, d) => sum + d.overspent, 0);
-  const daysUnderLimit = days.filter((d) => d.underLimit).length;
+  const daysUnderLimit = completedDays.filter((d) => d.underLimit).length;
   const daysOverLimit = days.filter((d) => d.overspent > 0).length;
 
   let sweptReserve = 0;
@@ -334,7 +334,7 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
     period,
     dailyBudget,
     completedDaysSaved,
-    todaySaved,
+    todayPendingReserve,
     totalSaved,
     totalExtraUsed,
     sweptReserve,
@@ -342,6 +342,7 @@ export function calculateDailySavings(profile, transactions = [], refDate = new 
     netReserve,
     daysUnderLimit,
     daysOverLimit,
+    completedDaysCount: completedDays.length,
     totalElapsedDays: days.length,
     days: [...days].reverse(), // newest first
   };
