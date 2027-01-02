@@ -12,6 +12,7 @@ import {
 import { useFinance } from '../context/FinanceContext';
 import { CURRENCY_CONFIG, getBudgetPeriod } from '../utils/format';
 import { exportTransactionsCSV } from '../utils/csv';
+import { useModalBackHandler } from '../utils/backNavigation';
 import CycleCalendarPicker from './CycleCalendarPicker';
 
 export default function ProfileScreen() {
@@ -52,6 +53,9 @@ export default function ProfileScreen() {
 
   const [showCalendar, setShowCalendar] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+
+  useModalBackHandler(showCalendar, () => setShowCalendar(false));
+  useModalBackHandler(confirmClear, () => setConfirmClear(false));
 
   async function handleSaveSettings(e) {
     e.preventDefault();

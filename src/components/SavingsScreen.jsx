@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { PiggyBank, CheckCircle2, AlertCircle, Calendar, ArrowRight, Sparkles } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { PiggyBank, CheckCircle2, AlertCircle, Calendar, ArrowRight, Sparkles, X } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
 import { calculateDailySavings, sortGoalsByPriority } from '../utils/finance';
+import { useModalBackHandler } from '../utils/backNavigation';
 
 export default function SavingsScreen({ onNavigate }) {
   const { state, contributeToGoal } = useFinance();
@@ -10,6 +12,10 @@ export default function SavingsScreen({ onNavigate }) {
   const [filter, setFilter] = useState('all'); // 'all' | 'saved' | 'extra'
   const [sweeping, setSweeping] = useState(false);
   const [splitSweepModal, setSplitSweepModal] = useState(null); // { primaryGoal, fillAmt, leftover, otherGoals }
+
+  useModalBackHandler(Boolean(splitSweepModal), () => {
+    if (!sweeping) setSplitSweepModal(null);
+  });
 
   const reserve = useMemo(
     () => calculateDailySavings(state.profile, state.transactions, new Date()),
@@ -291,73 +297,91 @@ export default function SavingsScreen({ onNavigate }) {
       )}
 
       {/* Split Sweep Overflow Modal */}
-      {splitSweepModal && (
-        <div className="fixed inset-0 z-50 bg-zinc-950/35 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-up">
-            <div>
-              <h3 className="text-base font-bold text-zinc-900">
-                Goal Completed — Split Rest?
-              </h3>
-              <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                <span className="font-bold text-zinc-900">
-                  {splitSweepModal.primaryGoal.name}
-                </span>{' '}
-                only needs{' '}
-                <span className="font-bold text-emerald-600">
-                  {formatCurrency(splitSweepModal.fillAmt, currency)}
-                </span>{' '}
-                to reach 100%. Choose where to put the remaining{' '}
-                <span className="font-bold text-sky-600">
-                  {formatCurrency(splitSweepModal.leftover, currency)}
-                </span>
-                :
-              </p>
-            </div>
-
-            <div className="space-y-2 max-h-56 overflow-y-auto">
-              {splitSweepModal.otherGoals.map((g) => {
-                const rem = Math.max(0, Number(g.target_amount) - Number(g.current_amount));
-                return (
-                  <button
-                    key={g.id}
-                    type="button"
-                    disabled={sweeping}
-                    onClick={() => handleConfirmSplitSweep(g.id)}
-                    className="w-full p-3 rounded-2xl bg-[#F5F5F7] hover:bg-sky-50 border border-zinc-200 hover:border-sky-300 flex items-center justify-between text-left transition"
-                  >
-                    <div>
-                      <p className="text-xs font-bold text-zinc-900">{g.name}</p>
-                      <p className="text-[11px] text-zinc-500">
-                        Needs {formatCurrency(rem, currency)}
-                      </p>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[11px] font-semibold">
-                      +{formatCurrency(splitSweepModal.leftover, currency)}
+      {splitSweepModal &&
+        createPortal(
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !sweeping) setSplitSweepModal(null);
+            }}
+            className="fixed inset-0 z-50 bg-zinc-950/35 backdrop-blur-xs flex items-end sm:items-center justify-center"
+          >
+            <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 shadow-2xl animate-fade-up">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-zinc-900">
+                    Goal Completed — Split Rest?
+                  </h3>
+                  <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                    <span className="font-bold text-zinc-900">
+                      {splitSweepModal.primaryGoal.name}
+                    </span>{' '}
+                    only needs{' '}
+                    <span className="font-bold text-emerald-600">
+                      {formatCurrency(splitSweepModal.fillAmt, currency)}
+                    </span>{' '}
+                    to reach 100%. Choose where to put the remaining{' '}
+                    <span className="font-bold text-sky-600">
+                      {formatCurrency(splitSweepModal.leftover, currency)}
                     </span>
-                  </button>
-                );
-              })}
+                    :
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={sweeping}
+                  onClick={() => setSplitSweepModal(null)}
+                  className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 hover:bg-zinc-200 shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2 max-h-56 overflow-y-auto">
+                {splitSweepModal.otherGoals.map((g) => {
+                  const rem = Math.max(0, Number(g.target_amount) - Number(g.current_amount));
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      disabled={sweeping}
+                      onClick={() => handleConfirmSplitSweep(g.id)}
+                      className="w-full p-3 rounded-2xl bg-[#F5F5F7] hover:bg-sky-50 border border-zinc-200 hover:border-sky-300 flex items-center justify-between text-left transition"
+                    >
+                      <div>
+                        <p className="text-xs font-bold text-zinc-900">{g.name}</p>
+                        <p className="text-[11px] text-zinc-500">
+                          Needs {formatCurrency(rem, currency)}
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[11px] font-semibold">
+                        +{formatCurrency(splitSweepModal.leftover, currency)}
+                      </span>
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  disabled={sweeping}
+                  onClick={() => handleConfirmSplitSweep(splitSweepModal.primaryGoal.id)}
+                  className="w-full p-3 rounded-2xl bg-zinc-950 text-white text-xs font-semibold text-center"
+                >
+                  Keep all in {splitSweepModal.primaryGoal.name} sweep
+                </button>
+              </div>
 
               <button
                 type="button"
                 disabled={sweeping}
-                onClick={() => handleConfirmSplitSweep(splitSweepModal.primaryGoal.id)}
-                className="w-full p-3 rounded-2xl bg-zinc-950 text-white text-xs font-semibold text-center"
+                onClick={() => setSplitSweepModal(null)}
+                className="w-full py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
               >
-                Keep all in {splitSweepModal.primaryGoal.name} sweep
+                Cancel
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setSplitSweepModal(null)}
-              className="w-full py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

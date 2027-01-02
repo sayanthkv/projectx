@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Plus, Check, Loader2, Users, AlertCircle } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { DEFAULT_INCOME_CATEGORIES } from '../utils/finance';
 import { addDaysISO, toISODate } from '../utils/format';
 import { getCategoryIcon } from '../utils/icons';
+import { useModalBackHandler } from '../utils/backNavigation';
 
 const QUICK_AMOUNTS = [50, 100, 200, 500, 1000];
 
@@ -38,6 +40,10 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useModalBackHandler(isOpen, () => {
+    if (!submitting) onClose();
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -167,9 +173,14 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
         ? 'bg-sky-600 hover:bg-sky-700 shadow-sky-600/20'
         : 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20';
 
-  return (
-    <div className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center">
-      <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl animate-fade-up">
+  return createPortal(
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center"
+    >
+      <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[92vh] overflow-y-auto shadow-2xl animate-fade-up">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-zinc-900">
             {editTx ? 'Edit Entry' : 'Quick Add'}
@@ -506,6 +517,7 @@ export default function TransactionModal({ isOpen, onClose, initialType = 'expen
           </button>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

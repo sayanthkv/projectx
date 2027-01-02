@@ -779,14 +779,14 @@ export function FinanceProvider({ children }) {
     const goal = state.savings_goals.find((g) => g.id === goalId);
     if (!goal) throw new Error('Goal not found');
 
-    if (type === 'withdrawal' && amount > Number(goal.current_amount)) {
+    const currentAmt = Number(goal.current_amount) || 0;
+
+    if (type === 'withdrawal' && amount > currentAmt) {
       throw new Error('Withdrawal exceeds current saved amount in this goal');
     }
 
     const nextAmount =
-      type === 'deposit'
-        ? Number(goal.current_amount) + amount
-        : Number(goal.current_amount) - amount;
+      type === 'deposit' ? currentAmt + amount : currentAmt - amount;
 
     const today = toISODate(new Date());
     const contribution = {

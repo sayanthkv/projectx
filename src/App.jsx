@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
 import AuthScreen from './components/AuthScreen';
 import OnboardingModal from './components/OnboardingModal';
@@ -11,11 +11,28 @@ import ProfileScreen from './components/ProfileScreen';
 import TransactionModal from './components/TransactionModal';
 import WormLoader from './components/WormLoader';
 import PinLockScreen from './components/PinLockScreen';
+import {
+  getInitialTab,
+  initBackNavigation,
+  pushTabHistory,
+} from './utils/backNavigation';
 
 function AppShell() {
   const { user, authLoading, isHydrating, isPinLocked, state } = useFinance();
-  const [activeTab, setActiveTab] = useState('home');
+  const [activeTab, setActiveTab] = useState(() => getInitialTab());
   const [txModal, setTxModal] = useState({ open: false, type: 'expense', editTx: null });
+
+  useEffect(() => {
+    return initBackNavigation((restoredTab) => {
+      setActiveTab(restoredTab);
+    });
+  }, []);
+
+  function navigateToTab(nextTab) {
+    if (nextTab === activeTab) return;
+    pushTabHistory(nextTab);
+    setActiveTab(nextTab);
+  }
 
   const initialHydrationPending =
     Boolean(user) && isHydrating && state.transactions.length === 0 && !state.profile.onboarding_completed;
@@ -50,15 +67,15 @@ function AppShell() {
     <>
       <Layout
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={navigateToTab}
         onOpenAddTx={openAddTx}
       >
         {activeTab === 'home' && (
-          <HomeDashboard onOpenAddTx={openAddTx} onNavigate={setActiveTab} />
+          <HomeDashboard onOpenAddTx={openAddTx} onNavigate={navigateToTab} />
         )}
         {activeTab === 'transactions' && <TransactionsScreen onEditTx={openEditTx} />}
         {activeTab === 'savings' && (
-          <SavingsScreen onNavigate={setActiveTab} onOpenAddTx={openAddTx} />
+          <SavingsScreen onNavigate={navigateToTab} onOpenAddTx={openAddTx} />
         )}
         {activeTab === 'goals' && <GoalsScreen />}
         {activeTab === 'profile' && <ProfileScreen />}

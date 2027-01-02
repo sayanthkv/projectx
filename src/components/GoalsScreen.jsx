@@ -1,9 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, ArrowUpCircle, ArrowDownCircle, Pencil, RotateCw, Star } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import {
+  Plus,
+  Trash2,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  Pencil,
+  RotateCw,
+  Star,
+  X,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDateDDMMYYYY } from '../utils/format';
 import { getGoalMetrics, sortGoalsByPriority } from '../utils/finance';
 import { getGoalIcon } from '../utils/icons';
+import { useModalBackHandler } from '../utils/backNavigation';
 
 const PRIORITY_LABELS = {
   top: { label: 'Top Priority', badge: 'bg-zinc-950 text-white' },
@@ -11,6 +24,8 @@ const PRIORITY_LABELS = {
   medium: { label: 'Medium', badge: 'bg-zinc-100 text-zinc-600' },
   low: { label: 'Low', badge: 'bg-zinc-50 text-zinc-400' },
 };
+
+const QUICK_TRANSFER_AMOUNTS = [100, 500, 1000, 2000];
 
 export default function GoalsScreen() {
   const {
@@ -38,6 +53,31 @@ export default function GoalsScreen() {
   const [flippedGoals, setFlippedGoals] = useState({});
   const [transferAmount, setTransferAmount] = useState('');
   const [transferErr, setTransferErr] = useState('');
+  const [transferSubmitting, setTransferSubmitting] = useState(false);
+  const [deletingGoal, setDeletingGoal] = useState(false);
+
+  function openTransferModal(goal, type) {
+    setTransferAmount('');
+    setTransferErr('');
+    setTransferSubmitting(false);
+    setTransferModal({ goal, type });
+  }
+
+  function closeTransferModal() {
+    if (transferSubmitting) return;
+    setTransferModal(null);
+    setTransferAmount('');
+    setTransferErr('');
+  }
+
+  useModalBackHandler(Boolean(transferModal), closeTransferModal);
+  useModalBackHandler(Boolean(cancelGoalModal), () => {
+    if (!deletingGoal) setCancelGoalModal(null);
+  });
+  useModalBackHandler(showGoalForm, () => {
+    setShowGoalForm(false);
+    setEditingGoalId(null);
+  });
 
   const orderedGoals = useMemo(
     () => sortGoalsByPriority(state.savings_goals),
@@ -67,15 +107,30 @@ export default function GoalsScreen() {
 
   async function handleTransferSubmit(e) {
     e.preventDefault();
+    if (transferSubmitting || !transferModal) return;
     setTransferErr('');
+
+    const parsed = Number(transferAmount);
+    if (!transferAmount || Number.isNaN(parsed) || parsed <= 0) {
+      setTransferErr('Please enter a valid positive amount.');
+      return;
+    }
+
+    setTransferSubmitting(true);
     try {
-      await contributeToGoal(transferModal.goal.id, Number(transferAmount), transferModal.type);
+      await contributeToGoal(transferModal.goal.id, parsed, transferModal.type);
       setTransferModal(null);
       setTransferAmount('');
     } catch (err) {
-      setTransferErr(err.message);
+      setTransferErr(err.message || 'Could not update goal balance.');
+    } finally {
+      setTransferSubmitting(false);
     }
   }
+
+  const modalGoalCurrent = transferModal ? Number(transferModal.goal.current_amount) || 0 : 0;
+  const modalGoalTarget = transferModal ? Number(transferModal.goal.target_amount) || 0 : 0;
+  const modalGoalRemaining = Math.max(0, modalGoalTarget - modalGoalCurrent);
 
   return (
     <div className="space-y-4">
@@ -203,6 +258,8 @@ export default function GoalsScreen() {
                 {/* Front Face */}
                 <div
                   className={`backface-hidden rounded-3xl p-4 space-y-3 border shadow-xs ${
+                    isFlipped ? 'pointer-events-none' : ''
+                  } ${
                     isTopPriority
                       ? 'bg-gradient-to-br from-zinc-100/80 via-white to-white border-zinc-900/30'
                       : 'bg-white border-zinc-200/80'
@@ -269,10 +326,7 @@ export default function GoalsScreen() {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setTransferErr('');
-                      setTransferModal({ goal, type: 'deposit' });
-                    }}
+                    onClick={() => openTransferModal(goal, 'deposit')}
                     className="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/70 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
                   >
                     <ArrowUpCircle className="w-4 h-4" /> Add Money
@@ -280,7 +334,11 @@ export default function GoalsScreen() {
                 </div>
 
                 {/* Back Face (3D Flip Menu) */}
-                <div className="backface-hidden rotate-y-180 absolute inset-0 bg-white rounded-3xl p-4 border border-zinc-200 shadow-sm flex flex-col justify-between">
+                <div
+                  className={`backface-hidden rotate-y-180 absolute inset-0 bg-white rounded-3xl p-4 border border-zinc-200 shadow-sm flex flex-col justify-between ${
+                    !isFlipped ? 'pointer-events-none' : ''
+                  }`}
+                >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-zinc-900 truncate">{goal.name}</span>
                     <button
@@ -297,8 +355,7 @@ export default function GoalsScreen() {
                       type="button"
                       onClick={() => {
                         setFlippedGoals((p) => ({ ...p, [goal.id]: false }));
-                        setTransferErr('');
-                        setTransferModal({ goal, type: 'deposit' });
+                        openTransferModal(goal, 'deposit');
                       }}
                       className="py-2.5 rounded-xl bg-zinc-100 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1"
                     >
@@ -308,8 +365,7 @@ export default function GoalsScreen() {
                       type="button"
                       onClick={() => {
                         setFlippedGoals((p) => ({ ...p, [goal.id]: false }));
-                        setTransferErr('');
-                        setTransferModal({ goal, type: 'withdrawal' });
+                        openTransferModal(goal, 'withdrawal');
                       }}
                       disabled={Number(goal.current_amount) <= 0}
                       className="py-2.5 rounded-xl bg-[#F5F5F7] border border-zinc-200 text-zinc-700 text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-40"
@@ -352,123 +408,247 @@ export default function GoalsScreen() {
       )}
 
       {/* Cancel Goal Modal */}
-      {cancelGoalModal && (
-        <div className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-zinc-900">
-              Cancel Goal: {cancelGoalModal.name}
-            </h3>
-            {Number(cancelGoalModal.current_amount) > 0 ? (
-              <>
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  You have{' '}
-                  <span className="font-bold text-zinc-900">
-                    {formatCurrency(cancelGoalModal.current_amount, currency)}
-                  </span>{' '}
-                  saved in this goal. Return it to your main account?
-                </p>
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await deleteSavingsGoal(cancelGoalModal.id, true);
-                      setCancelGoalModal(null);
-                    }}
-                    className="w-full py-3 rounded-xl bg-zinc-950 text-white text-xs font-semibold"
-                  >
-                    Yes, Return {formatCurrency(cancelGoalModal.current_amount, currency)} to Account
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await deleteSavingsGoal(cancelGoalModal.id, false);
-                      setCancelGoalModal(null);
-                    }}
-                    className="w-full py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold"
-                  >
-                    No, Delete Without Returning
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCancelGoalModal(null)}
-                    className="w-full py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
-                  >
-                    Keep Goal
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="flex gap-2">
+      {cancelGoalModal &&
+        createPortal(
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !deletingGoal) setCancelGoalModal(null);
+            }}
+            className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center"
+          >
+            <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 shadow-2xl animate-fade-up">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-zinc-900">
+                  Cancel Goal: {cancelGoalModal.name}
+                </h3>
                 <button
                   type="button"
-                  onClick={async () => {
-                    await deleteSavingsGoal(cancelGoalModal.id, false);
-                    setCancelGoalModal(null);
-                  }}
-                  className="flex-1 py-3 rounded-xl bg-rose-600 text-white text-xs font-semibold"
-                >
-                  Delete Goal
-                </button>
-                <button
-                  type="button"
+                  disabled={deletingGoal}
                   onClick={() => setCancelGoalModal(null)}
-                  className="px-4 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
+                  className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 hover:bg-zinc-200"
                 >
-                  Keep
+                  <X className="w-4 h-4" />
                 </button>
               </div>
-            )}
-          </div>
-        </div>
-      )}
+              {Number(cancelGoalModal.current_amount) > 0 ? (
+                <>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    You have{' '}
+                    <span className="font-bold text-zinc-900">
+                      {formatCurrency(cancelGoalModal.current_amount, currency)}
+                    </span>{' '}
+                    saved in this goal. Return it to your main account?
+                  </p>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={deletingGoal}
+                      onClick={async () => {
+                        setDeletingGoal(true);
+                        try {
+                          await deleteSavingsGoal(cancelGoalModal.id, true);
+                          setCancelGoalModal(null);
+                        } finally {
+                          setDeletingGoal(false);
+                        }
+                      }}
+                      className="w-full py-3 rounded-xl bg-zinc-950 text-white text-xs font-semibold disabled:opacity-60"
+                    >
+                      Yes, Return {formatCurrency(cancelGoalModal.current_amount, currency)} to Account
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingGoal}
+                      onClick={async () => {
+                        setDeletingGoal(true);
+                        try {
+                          await deleteSavingsGoal(cancelGoalModal.id, false);
+                          setCancelGoalModal(null);
+                        } finally {
+                          setDeletingGoal(false);
+                        }
+                      }}
+                      className="w-full py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold disabled:opacity-60"
+                    >
+                      No, Delete Without Returning
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingGoal}
+                      onClick={() => setCancelGoalModal(null)}
+                      className="w-full py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
+                    >
+                      Keep Goal
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={deletingGoal}
+                    onClick={async () => {
+                      setDeletingGoal(true);
+                      try {
+                        await deleteSavingsGoal(cancelGoalModal.id, false);
+                        setCancelGoalModal(null);
+                      } finally {
+                        setDeletingGoal(false);
+                      }
+                    }}
+                    className="flex-1 py-3 rounded-xl bg-rose-600 text-white text-xs font-semibold disabled:opacity-60"
+                  >
+                    Delete Goal
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingGoal}
+                    onClick={() => setCancelGoalModal(null)}
+                    className="px-4 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
+                  >
+                    Keep
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Goal Deposit / Withdrawal Modal */}
-      {transferModal && (
-        <div className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center">
-          <form
-            onSubmit={handleTransferSubmit}
-            className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl"
+      {transferModal &&
+        createPortal(
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeTransferModal();
+            }}
+            className="fixed inset-0 z-50 bg-zinc-900/35 backdrop-blur-xs flex items-end sm:items-center justify-center"
           >
-            <h3 className="text-base font-bold text-zinc-900">
-              {transferModal.type === 'deposit'
-                ? `Add to ${transferModal.goal.name}`
-                : `Withdraw from ${transferModal.goal.name}`}
-            </h3>
-            <p className="text-xs text-zinc-500">
-              {transferModal.type === 'deposit'
-                ? 'Deducted from your Available Balance.'
-                : 'Returned to your Available Balance.'}
-            </p>
-            <input
-              type="number"
-              min={1}
-              step="0.01"
-              required
-              autoFocus
-              value={transferAmount}
-              onChange={(e) => setTransferAmount(e.target.value)}
-              placeholder="Amount"
-              className="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border border-zinc-200 text-xl font-bold tabular-nums text-zinc-900"
-            />
-            {transferErr && <p className="text-xs text-rose-600 font-medium">{transferErr}</p>}
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                className="flex-1 py-3 rounded-xl bg-zinc-950 text-white text-xs font-semibold"
-              >
-                Confirm
-              </button>
-              <button
-                type="button"
-                onClick={() => setTransferModal(null)}
-                className="px-4 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            <form
+              onSubmit={handleTransferSubmit}
+              className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 shadow-2xl animate-fade-up"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-zinc-900">
+                    {transferModal.type === 'deposit'
+                      ? `Add to ${transferModal.goal.name}`
+                      : `Withdraw from ${transferModal.goal.name}`}
+                  </h3>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    {transferModal.type === 'deposit'
+                      ? `Deducted from Available Balance (${formatCurrency(balances.availableBalance, currency)})`
+                      : `Returned to Available Balance (Saved: ${formatCurrency(modalGoalCurrent, currency)})`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={transferSubmitting}
+                  onClick={closeTransferModal}
+                  className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 hover:bg-zinc-200 shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-zinc-200 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-bold text-zinc-400">₹</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    autoFocus
+                    value={transferAmount}
+                    onChange={(e) => {
+                      setTransferAmount(e.target.value);
+                      if (transferErr) setTransferErr('');
+                    }}
+                    placeholder="0"
+                    className="w-full bg-transparent text-3xl font-extrabold tabular-nums text-zinc-900 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                  {QUICK_TRANSFER_AMOUNTS.map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => {
+                        const next = (Number(transferAmount) || 0) + val;
+                        setTransferAmount(String(next));
+                        if (transferErr) setTransferErr('');
+                      }}
+                      className="px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:border-zinc-400 hover:text-zinc-900 shrink-0 transition"
+                    >
+                      +₹{val}
+                    </button>
+                  ))}
+                  {transferModal.type === 'deposit' && modalGoalRemaining > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTransferAmount(String(modalGoalRemaining));
+                        if (transferErr) setTransferErr('');
+                      }}
+                      className="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-semibold text-sky-700 shrink-0 transition"
+                    >
+                      Fill {formatCurrency(modalGoalRemaining, currency)}
+                    </button>
+                  )}
+                  {transferModal.type === 'withdrawal' && modalGoalCurrent > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTransferAmount(String(modalGoalCurrent));
+                        if (transferErr) setTransferErr('');
+                      }}
+                      className="px-2.5 py-1 rounded-full bg-zinc-200 text-[11px] font-semibold text-zinc-800 shrink-0 transition"
+                    >
+                      Max {formatCurrency(modalGoalCurrent, currency)}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {transferErr && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-600 font-medium flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{transferErr}</span>
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={transferSubmitting}
+                  className="flex-1 py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60"
+                >
+                  {transferSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Saving...
+                    </>
+                  ) : transferModal.type === 'deposit' ? (
+                    'Add to Goal'
+                  ) : (
+                    'Withdraw'
+                  )}
+                </button>
+                <button
+                  type="button"
+                  disabled={transferSubmitting}
+                  onClick={closeTransferModal}
+                  className="px-4 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
